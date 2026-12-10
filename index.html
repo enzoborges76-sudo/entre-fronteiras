@@ -8,7 +8,7 @@
   <meta name="description" content="Passeios turísticos e de compras na Fronteira da Paz, entre Santana do Livramento (Brasil) e Rivera (Uruguai). Guia, degustação nas vinícolas e Guarda-Compras." />
   <meta name="theme-color" content="#01271f" />
   <link rel="icon" href="favicon.png" />
-  <link rel="preload" href="img/hero.webp" as="image" />
+  <link rel="preload" href="img/hero-fundo.webp" as="image" />
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
   <style>
     @font-face { font-family: "Playfair Display"; font-weight: 600; font-style: normal; font-display: swap; src: url("fonts/playfair-display-latin-600-normal.woff2") format("woff2"); }
@@ -102,8 +102,14 @@
     .strata-runway { position: relative; height: 250svh; }
     .strata-stage { position: sticky; top: 0; height: 100svh; overflow: hidden; }
     .strata-photo { position: absolute; inset: 0; z-index: 0; }
-    .strata-photo img { width: 100%; height: 100%; object-fit: cover; object-position: 54% 46%; display: block; }
-    @media (min-aspect-ratio: 1/1) { .strata-photo img { object-position: 60% 50%; } }
+    .espaco .strata-paper { padding-top: 24px; }
+    .foto-espaco { width: 100%; height: 100%; object-fit: cover; object-position: 50% 38%; display: block; }
+    .titulo-espaco { margin: 10px 0 22px; font-family: var(--serif); font-weight: 600; font-size: clamp(28px, 3.6vw, 48px); line-height: 1.1; max-width: 640px; }
+    .nota-espaco { margin: 14px 0 0; font-size: 11px; opacity: .6; }
+    .cena { position: absolute; left: 0; top: 0; width: 100%; height: 100%; }
+    .cena .fundo { width: 100%; height: 100%; display: block; }
+    .cena .trem { position: absolute; left: 40.375%; top: 42.093%; width: 28.25%; height: auto; transform: translateX(var(--tx, 0%)); transition: transform .15s linear; will-change: transform; }
+    @media (prefers-reduced-motion: reduce) { .cena .trem { transition: none; } }
     .strata-photo::after { content: ""; position: absolute; inset: 0;
       background: linear-gradient(to top, rgba(1,39,31,.92) 0%, rgba(1,39,31,.7) 28%, rgba(1,39,31,.25) 52%, rgba(1,39,31,0) 68%); }
     .strata-photo .legenda { position: absolute; z-index: 1; left: clamp(20px, 5vw, 72px); right: 20px; bottom: clamp(80px, 13svh, 130px); max-width: 720px; text-shadow: 0 2px 14px rgba(0,0,0,.45); }
@@ -191,6 +197,9 @@
     .inclui li::before { content: "✓ "; color: var(--dourado); font-weight: 600; }
     .topo-pacote { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: clamp(22px, 4vw, 48px); align-items: center; }
     .topo-pacote .capa { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: var(--raio); }
+    .fotos-pacote { display: flex; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; margin-top: 28px; padding-bottom: 8px; scrollbar-width: thin; scrollbar-color: rgba(217,166,46,.5) transparent; }
+    .fotos-pacote img { height: 220px; width: auto; flex: none; border-radius: 14px; scroll-snap-align: start; object-fit: cover; }
+    @media (max-width: 760px) { .fotos-pacote img { height: 170px; } }
     .lista-titulo { margin: 40px 0 6px; font-size: 12px; letter-spacing: .24em; text-transform: uppercase; color: var(--dourado); font-weight: 600; }
     .lugares { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 40px; }
     .lugares li { display: flex; align-items: baseline; gap: 12px; padding: 14px 0; border-bottom: 1px solid rgba(246,239,223,.12); }
@@ -316,7 +325,10 @@
   <section class="strata-runway" id="inicio" aria-label="Boas-vindas">
     <div class="strata-stage">
       <div class="strata-photo">
-        <img src="img/hero.webp" alt="Trem atravessando o campo entre vinhedos, com um cerro ao fundo" width="1600" height="898" />
+        <div class="cena" id="cena">
+          <img class="fundo" src="img/hero-fundo.webp" alt="Trem atravessando o campo entre vinhedos, com um cerro ao fundo" width="1600" height="898" />
+          <img class="trem" src="img/trem.webp" alt="" aria-hidden="true" width="452" height="58" />
+        </div>
         <div class="legenda">
           <div class="eyebrow">Santana do Livramento · Rivera</div>
           <h1>Dois países, uma só fronteira para descobrir</h1>
@@ -332,8 +344,8 @@
         <div class="rolar" aria-hidden="true">Role para descobrir<span></span></div>
       </div>
       <div class="strata-controls">
-        <button type="button" id="strata-pause" aria-pressed="false">Pausar</button>
-        <button type="button" id="strata-replay">Repetir</button>
+        <button type="button" data-strata-pause aria-pressed="false">Pausar</button>
+        <button type="button" data-strata-replay>Repetir</button>
       </div>
     </div>
   </section>
@@ -383,7 +395,7 @@
             <span class="face" aria-hidden="true">
               <svg viewBox="0 0 100 128" preserveAspectRatio="xMidYMid meet">
                 <defs><clipPath id="pin-a"><path d="M50 124 C38 104 6 82 6 48 A44 44 0 1 1 94 48 C94 82 62 104 50 124 Z"/></clipPath></defs>
-                <image href="img/hero.webp" x="0" y="0" width="100" height="128" preserveAspectRatio="xMaxYMid slice" clip-path="url(#pin-a)"/>
+                <image href="img/turistico-capa.webp" x="0" y="0" width="100" height="128" preserveAspectRatio="xMidYMid slice" clip-path="url(#pin-a)"/>
                 <path class="anel" d="M50 124 C38 104 6 82 6 48 A44 44 0 1 1 94 48 C94 82 62 104 50 124 Z" fill="none" stroke="var(--dourado)" stroke-width="5"/>
               </svg>
             </span>
@@ -396,7 +408,7 @@
             <span class="face" aria-hidden="true">
               <svg viewBox="0 0 100 128" preserveAspectRatio="xMidYMid meet">
                 <defs><clipPath id="pin-b"><path d="M50 124 C38 104 6 82 6 48 A44 44 0 1 1 94 48 C94 82 62 104 50 124 Z"/></clipPath></defs>
-                <image href="img/local-guarda-compras.webp" x="0" y="0" width="100" height="128" preserveAspectRatio="xMidYMid slice" clip-path="url(#pin-b)"/>
+                <image href="img/compras-capa.webp" x="0" y="0" width="100" height="128" preserveAspectRatio="xMidYMid slice" clip-path="url(#pin-b)"/>
                 <path class="anel" d="M50 124 C38 104 6 82 6 48 A44 44 0 1 1 94 48 C94 82 62 104 50 124 Z" fill="none" stroke="var(--dourado)" stroke-width="5"/>
               </svg>
             </span>
@@ -430,6 +442,30 @@
         <li>Horários combinados</li>
         <li>Roteiro personalizado</li>
       </ul>
+    </div>
+  </section>
+
+  <!-- ===== Nosso espaço (mesma animação do início) ===== -->
+  <section class="strata-runway espaco" id="espaco" aria-label="Nosso espaço">
+    <div class="strata-stage">
+      <div class="strata-photo">
+        <img class="foto-espaco" src="img/local-fachada.webp" alt="Fachada da Entre Fronteiras Turismo na Av. Tamandaré" width="1086" height="835" />
+        <div class="legenda">
+          <div class="eyebrow">Av. Tamandaré, 1863 · Centro</div>
+          <h2 class="titulo-espaco">Informações, descanso e Guarda-Compras</h2>
+          <div class="acoes"><a class="btn btn-ouro" href="#onde">Como chegar</a></div>
+          <p class="nota-espaco">Imagem ilustrativa</p>
+        </div>
+      </div>
+      <div class="strata-paper">
+        <div class="eyebrow">Nosso espaço</div>
+        <p class="frase" style="font-size:clamp(34px,4.6vw,60px);margin-top:14px">Venha nos visitar</p>
+        <div class="rolar" aria-hidden="true">Role para ver<span></span></div>
+      </div>
+      <div class="strata-controls">
+        <button type="button" data-strata-pause aria-pressed="false">Pausar</button>
+        <button type="button" data-strata-replay>Repetir</button>
+      </div>
     </div>
   </section>
 
@@ -577,13 +613,12 @@
   </a>
 
 <script>
-(() => {
+function criarStrata(runway, aoProgresso) {
   "use strict";
-  const runway = document.querySelector(".strata-runway");
   const stage  = runway.querySelector(".strata-stage");
   const paper  = runway.querySelector(".strata-paper");
-  const btnPause = document.getElementById("strata-pause");
-  const btnReplay = document.getElementById("strata-replay");
+  const btnPause = runway.querySelector("[data-strata-pause]");
+  const btnReplay = runway.querySelector("[data-strata-replay]");
 
   const PATH_OK = window.CSS && CSS.supports && CSS.supports("clip-path", 'path(evenodd, "M0 0H1V1Z")');
   const reduceMQ = matchMedia("(prefers-reduced-motion: reduce)");
@@ -763,6 +798,7 @@
 
   // ---------- Render ----------
   function apply(p, now) {
+    if (aoProgresso) aoProgresso(reduceMQ.matches ? null : p);
     if (reduceMQ.matches) {               // movimento reduzido: troca instantânea no meio
       const show = p < .5;
       paper.style.visibility = show ? "visible" : "hidden";
@@ -866,9 +902,11 @@
     reduceMQ.removeEventListener("change", onReduce);
     runway.remove();
   }
-  window.strata = { destroy };
   start();
-})();
+  return { destroy };
+}
+window.strata = [...document.querySelectorAll(".strata-runway")].map((r) =>
+  criarStrata(r, r.id === "inicio" ? (p) => window.__trem && window.__trem(p) : null));
 </script>
 
 <script>
@@ -894,7 +932,19 @@
   const PACOTES = {
     turistico: {
       nome: "Passeio Turístico",
-      capa: "img/hero.webp",
+      capa: "img/turistico-capa.webp",
+      fotos: [
+        { src: "img/tp-praca-internacional.webp", alt: "Praça Internacional, com as bandeiras do Brasil e do Uruguai" },
+        { src: "img/tp-fonte-praca-internacional.webp", alt: "Fonte da Praça Internacional vista de cima" },
+        { src: "img/tp-praca-general-osorio.webp", alt: "Praça General Osório, Santana do Livramento" },
+        { src: "img/tp-igreja-praca-artigas.webp", alt: "Igreja Matriz em frente à Praça Artigas, Rivera" },
+        { src: "img/tp-estacao.webp", alt: "Trem do Pampa na estação" },
+        { src: "img/tp-vinhedos-aereo.webp", alt: "Vista aérea dos vinhedos" },
+        { src: "img/tp-vinhedo-mapa.webp", alt: "Vinhedo da Vinícola Almadén" },
+        { src: "img/tp-vinicola-tour.webp", alt: "Visita guiada pela vinícola" },
+        { src: "img/tp-taca.webp", alt: "Degustação de vinho" },
+        { src: "img/tp-loja-almaden.webp", alt: "Loja da Vinícola Almadén" },
+      ],
       resumo: "O melhor dos dois lados da fronteira, ao ar livre.",
       chips: ["Meio dia ou dia inteiro", "Grupo ou privado", "Sob consulta"],
       inclui: ["Guia", "Degustação nas vinícolas"],
@@ -914,7 +964,13 @@
     },
     compras: {
       nome: "Passeio de Compras",
-      capa: "img/local-guarda-compras.webp",
+      capa: "img/compras-capa.webp",
+      fotos: [
+        { src: "img/cp-shopping.webp", alt: "Shopping na fronteira ao entardecer" },
+        { src: "img/cp-interior.webp", alt: "Interior de uma loja franca" },
+        { src: "img/cp-barao.webp", alt: "Fachada do Barão Free Shop" },
+        { src: "img/cp-perfumaria.webp", alt: "Perfumaria em free shop" },
+      ],
       resumo: "Os principais shoppings e free shops, sem carregar sacolas.",
       chips: ["Meio dia ou dia inteiro", "Grupo ou privado", "Sob consulta"],
       inclui: ["Guia", "Guarda-Compras"],
@@ -946,6 +1002,23 @@
   menuBtn.addEventListener("click", () => { const a = menu.classList.toggle("aberto"); menuBtn.setAttribute("aria-expanded", String(a)); menuBtn.textContent = a ? "Fechar" : "Menu"; });
   menu.addEventListener("click", (e) => { if (e.target.closest("a")) { menu.classList.remove("aberto"); menuBtn.setAttribute("aria-expanded", "false"); menuBtn.textContent = "Menu"; } });
   $("#ano").textContent = new Date().getFullYear();
+
+  // ---------- Cena do início: encaixe e trem andando ----------
+  const cena = $("#cena"), palco = $(".strata-stage");
+  const PROP = 1600 / 898;
+  function encaixar() {
+    const W = palco.clientWidth, H = palco.clientHeight;
+    let w, h;
+    if (W / H > PROP) { w = W; h = W / PROP; } else { h = H; w = H * PROP; }
+    const px = W >= H ? .60 : .54, py = W >= H ? .50 : .46;
+    Object.assign(cena.style, { width: w + "px", height: h + "px", left: (W - w) * px + "px", top: (H - h) * py + "px" });
+  }
+  encaixar(); new ResizeObserver(encaixar).observe(palco);
+  // p = progresso do scroll (0 a 1). null = movimento reduzido: trem parado no lugar original.
+  window.__trem = (p) => {
+    const tx = p == null ? 0 : (-130 + 160 * p);
+    cena.style.setProperty("--tx", tx.toFixed(2) + "%");
+  };
 
   // ---------- Estante de passeios ----------
   const botoes = $$(".pin-btn");
@@ -979,6 +1052,7 @@
           </div>
         </div>
       </div>
+      ${p.fotos ? `<div class="fotos-pacote" tabindex="0" aria-label="Fotos do passeio">${p.fotos.map((f) => `<img src="${esc(f.src)}" alt="${esc(f.alt)}" loading="lazy" />`).join("")}</div>` : ""}
       <h4 class="lista-titulo">${p.lugares.length} ${chave === "turistico" ? "lugares" : "lojas"} no roteiro</h4>
       <ul class="lugares">${p.lugares.map(itemLugar).join("")}</ul>`;
     detalhe.classList.remove("entra"); void detalhe.offsetWidth; detalhe.classList.add("entra");
