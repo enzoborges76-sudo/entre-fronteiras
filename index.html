@@ -1,0 +1,1098 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Entre Fronteiras Turismo · Passeios em Santana do Livramento e Rivera</title>
+  <meta name="claude:search" content="Site de uma agência de turismo na fronteira entre Brasil e Uruguai, em português. O visitante conhece os passeios turístico e de compras, vê os lugares de cada roteiro e as dúvidas frequentes, e envia uma reserva pelo formulário. Visual minimalista em verde escuro, dourado e creme, com abertura animada que revela uma foto de trem entre vinhedos." />
+  <meta name="description" content="Passeios turísticos e de compras na Fronteira da Paz, entre Santana do Livramento (Brasil) e Rivera (Uruguai). Guia, degustação nas vinícolas e Guarda-Compras." />
+  <meta name="theme-color" content="#01271f" />
+  <link rel="icon" href="favicon.png" />
+  <link rel="preload" href="img/hero.webp" as="image" />
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
+  <style>
+    @font-face { font-family: "Playfair Display"; font-weight: 600; font-style: normal; font-display: swap; src: url("fonts/playfair-display-latin-600-normal.woff2") format("woff2"); }
+    @font-face { font-family: "Playfair Display"; font-weight: 400; font-style: italic; font-display: swap; src: url("fonts/playfair-display-latin-400-italic.woff2") format("woff2"); }
+    @font-face { font-family: "Montserrat"; font-weight: 500; font-style: normal; font-display: swap; src: url("fonts/montserrat-latin-500-normal.woff2") format("woff2"); }
+    @font-face { font-family: "Montserrat"; font-weight: 600; font-style: normal; font-display: swap; src: url("fonts/montserrat-latin-600-normal.woff2") format("woff2"); }
+
+    :root {
+      /* Cores da marca e derivados */
+      --verde: #01271f;        /* fundo do logo */
+      --verde-2: #0b3a2e;
+      --verde-3: #14503f;
+      --verde-claro: #2f7a4f;  /* verde da montanha do logo */
+      --dourado: #d9a62e;
+      --dourado-claro: #f0cd73;
+      --dourado-escuro: #a97b16;
+      --creme: #f6efdf;
+      --creme-2: #ece2cb;
+      --azul: #1f6fb2;         /* onda do logo */
+      --amarelo: #f3c623;
+      --tinta: #17251f;        /* texto sobre creme */
+      --serif: "Playfair Display", Georgia, serif;
+      --sans: "Montserrat", system-ui, -apple-system, sans-serif;
+      --raio: 18px;
+      --bounce: cubic-bezier(0.34, 1.57, 0.64, 1);
+      --smooth: cubic-bezier(0.32, 0.72, 0, 1);
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+    html, body { margin: 0; background: var(--verde); color: var(--creme); }
+    body { font-family: var(--sans); font-weight: 500; line-height: 1.55; -webkit-font-smoothing: antialiased; }
+    img { max-width: 100%; display: block; }
+    a { color: inherit; }
+    .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
+    :focus-visible { outline: 2px solid var(--dourado); outline-offset: 3px; }
+    section[id] { scroll-margin-top: 70px; }
+    .wrap { width: min(1180px, 100% - 40px); margin-inline: auto; }
+    .eyebrow { font-size: 12px; letter-spacing: .3em; text-transform: uppercase; font-weight: 600; color: var(--dourado); }
+    .titulo { font-family: var(--serif); font-weight: 600; font-size: clamp(30px, 4vw, 52px); line-height: 1.1; margin: 10px 0 14px; }
+    .lead { font-size: clamp(15px, 1.2vw, 18px); opacity: .85; max-width: 640px; }
+    .creme { background: var(--creme); color: var(--tinta); }
+    .creme .lead { opacity: .8; }
+    .creme .eyebrow { color: var(--dourado-escuro); }
+    .secao { padding: clamp(64px, 9vw, 120px) 0; }
+    .centro { text-align: center; }
+    .centro .lead { margin-inline: auto; }
+
+    .btn { display: inline-flex; align-items: center; gap: 8px; border-radius: 999px; padding: 13px 22px; font: 600 13px var(--sans); letter-spacing: .08em; text-transform: uppercase; text-decoration: none; cursor: pointer; border: 1.5px solid transparent; transition: transform .2s var(--smooth), background .2s, color .2s; }
+    .btn:hover { transform: translateY(-2px); }
+    .btn-ouro { background: var(--dourado); color: var(--verde); }
+    .btn-ouro:hover { background: var(--dourado-claro); }
+    .btn-linha { border-color: currentColor; background: transparent; }
+    .btn-linha:hover { background: rgba(217,166,46,.12); }
+
+    /* ===== Cabeçalho fixo ===== */
+    .topo { position: fixed; inset: 0 0 auto 0; z-index: 50; transition: transform .35s var(--smooth); }
+    .barra { background: var(--verde-2); font-size: 12.5px; border-bottom: 1px solid rgba(217,166,46,.2); }
+    .barra .wrap { display: flex; gap: 18px; align-items: center; justify-content: space-between; min-height: 34px; flex-wrap: wrap; }
+    .barra a { text-decoration: none; opacity: .9; }
+    .barra a:hover { opacity: 1; color: var(--dourado-claro); }
+    .barra .grupo { display: flex; gap: 18px; align-items: center; flex-wrap: wrap; }
+    .barra .info { opacity: .8; }
+    .barra .info[hidden] { display: none; }
+    .nav { background: var(--verde); border-bottom: 1px solid rgba(217,166,46,.15); }
+    .nav .wrap { display: flex; align-items: center; justify-content: space-between; height: 70px; gap: 16px; }
+    .nav .marca img { height: 54px; width: auto; }
+    .nav ul { list-style: none; display: flex; gap: 26px; margin: 0; padding: 0; align-items: center; }
+    .nav ul a { text-decoration: none; font-size: 13px; letter-spacing: .1em; text-transform: uppercase; font-weight: 600; opacity: .88; }
+    .nav ul a:hover { opacity: 1; color: var(--dourado-claro); }
+    .nav .btn { padding: 10px 18px; font-size: 12px; }
+    .menu-btn { display: none; background: none; border: 1px solid rgba(217,166,46,.6); color: var(--creme); border-radius: 10px; padding: 8px 12px; font: 600 13px var(--sans); cursor: pointer; }
+    .topo.compacto { transform: translateY(calc(-1 * var(--barra, 34px))); }
+    @media (max-width: 980px) {
+      .menu-btn { display: inline-block; }
+      .nav ul { display: none; position: absolute; top: 100%; left: 0; right: 0; flex-direction: column; gap: 0; background: var(--verde); border-bottom: 1px solid rgba(217,166,46,.3); padding: 8px 20px 18px; }
+      .nav ul.aberto { display: flex; }
+      .nav ul li { width: 100%; }
+      .nav ul a { display: block; padding: 14px 0; border-bottom: 1px solid rgba(246,239,223,.08); }
+      .nav ul .btn { margin-top: 12px; justify-content: center; }
+      .nav .wrap { position: relative; }
+    }
+    @media (max-width: 640px) {
+      .barra .so-desktop { display: none; }
+      .nav .marca img { height: 44px; }
+      .barra #cotacao { display: none; }
+      .barra .wrap { flex-wrap: nowrap; }
+    }
+
+    /* ===== Seção STRATA (início) ===== */
+    .strata-runway { position: relative; height: 250svh; }
+    .strata-stage { position: sticky; top: 0; height: 100svh; overflow: hidden; }
+    .strata-photo { position: absolute; inset: 0; z-index: 0; }
+    .strata-photo img { width: 100%; height: 100%; object-fit: cover; object-position: 54% 46%; display: block; }
+    @media (min-aspect-ratio: 1/1) { .strata-photo img { object-position: 60% 50%; } }
+    .strata-photo::after { content: ""; position: absolute; inset: 0;
+      background: linear-gradient(to top, rgba(1,39,31,.92) 0%, rgba(1,39,31,.7) 28%, rgba(1,39,31,.25) 52%, rgba(1,39,31,0) 68%); }
+    .strata-photo .legenda { position: absolute; z-index: 1; left: clamp(20px, 5vw, 72px); right: 20px; bottom: clamp(80px, 13svh, 130px); max-width: 720px; text-shadow: 0 2px 14px rgba(0,0,0,.45); }
+    .legenda h1 { margin: 10px 0 8px; font-family: var(--serif); font-weight: 600; font-size: clamp(32px, 4.8vw, 64px); line-height: 1.05; }
+    .legenda h1 { margin-bottom: 22px; }
+    .legenda p { margin: 0 0 18px; font-size: clamp(14px, 1.3vw, 18px); opacity: .92; max-width: 540px; }
+    .legenda .acoes { display: flex; gap: 12px; flex-wrap: wrap; text-shadow: none; }
+    .strata-paper { position: absolute; inset: 0; z-index: 1; background: var(--verde);
+      display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 100px 24px 24px; text-align: center; will-change: clip-path; }
+    .strata-paper img.logo { width: min(760px, 90vw); height: auto; }
+    .strata-paper .frase { margin: clamp(18px, 4svh, 40px) 0 0; font-family: var(--serif); font-style: italic; font-weight: 400; font-size: clamp(22px, 2.6vw, 34px); }
+    .strata-paper .sub { margin: 10px 0 0; font-size: clamp(13px, 1.1vw, 16px); opacity: .75; max-width: 520px; }
+    .strata-paper .rolar { position: absolute; bottom: clamp(20px, 5svh, 44px); left: 0; right: 0; font-size: 11px; letter-spacing: .3em; text-transform: uppercase; color: var(--dourado); }
+    .strata-paper .rolar span { display: block; margin: 10px auto 0; width: 1px; height: 34px; background: linear-gradient(var(--dourado), transparent); animation: desce 1.8s ease-in-out infinite; }
+    @keyframes desce { 0% { transform: scaleY(0); transform-origin: top; } 50% { transform: scaleY(1); transform-origin: top; } 51% { transform-origin: bottom; } 100% { transform: scaleY(0); transform-origin: bottom; } }
+    .strata-controls { position: absolute; left: 16px; bottom: 16px; display: flex; gap: 8px; z-index: 3; }
+    .strata-controls button { font: 600 11px var(--sans); letter-spacing: .06em; color: var(--creme); background: rgba(1,39,31,.55); border: 1px solid rgba(217,166,46,.6); border-radius: 999px; padding: 7px 12px; cursor: pointer; backdrop-filter: blur(6px); }
+    .strata-controls button:hover { background: rgba(1,39,31,.85); }
+    @media (prefers-reduced-motion: reduce) { .strata-paper .rolar span { animation: none; } }
+
+
+    /* ===== Serviços ===== */
+    .servicos-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; margin-top: 40px; }
+    .servico { background: #fffaf0; border: 1px solid var(--creme-2); border-radius: var(--raio); padding: 26px 22px; position: relative; transition: transform .25s var(--smooth), box-shadow .25s; }
+    .servico:hover { transform: translateY(-4px); box-shadow: 0 18px 36px rgba(1,39,31,.12); }
+    .servico .num { font-family: var(--serif); font-size: 40px; color: var(--dourado); line-height: 1; }
+    .servico h3 { margin: 14px 0 8px; font-size: 18px; color: var(--verde); }
+    .servico p { margin: 0 0 14px; font-size: 14.5px; opacity: .8; }
+    .servico a { font-size: 12px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: var(--verde-3); text-decoration: none; }
+    .servico a:hover { color: var(--dourado-escuro); }
+    @media (max-width: 980px) { .servicos-grid { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 560px) { .servicos-grid { grid-template-columns: 1fr; } }
+
+    /* ===== Passeios: estante com pins ===== */
+    .passeios { background: radial-gradient(120% 80% at 50% 0%, var(--verde-3) 0%, var(--verde) 60%); }
+    .estante { --gap: 7%; position: relative; display: grid; grid-template-columns: repeat(2, minmax(0, 300px)); justify-content: center; column-gap: min(12vw, 140px); margin: 50px auto 0; padding: 0 9%; }
+    .estante::after { /* a prateleira */
+      content: ""; position: absolute; left: 9%; right: 9%; bottom: 0; height: 6px; border-radius: 4px;
+      background: linear-gradient(var(--dourado-claro), var(--dourado-escuro));
+      box-shadow: 0 14px 26px rgba(0,0,0,.45);
+    }
+    .pin-item { position: relative; }
+    .pin-btn { position: relative; display: block; width: 100%; aspect-ratio: .78; clip-path: inset(-60% -60% 0 -60%); padding: 0; border: 0; background: none; cursor: pointer; color: inherit; -webkit-tap-highlight-color: transparent; }
+    .pin-item:nth-child(1) .pin-btn { transform: rotate(-2deg); }
+    .pin-item:nth-child(2) .pin-btn { transform: rotate(2deg); }
+    .pin-btn .fundo { /* backing estacionário */
+      position: absolute; left: 6%; right: 6%; top: 45%; bottom: -9%; border-radius: 999px 999px 16px 16px;
+      background: linear-gradient(var(--verde-3), var(--verde-2)); border: 1px solid rgba(217,166,46,.35);
+      transition: transform .4s var(--smooth);
+    }
+    .pin-btn .face { position: absolute; inset: 0; transform-origin: 50% 85%; transition: transform .45s var(--smooth); filter: drop-shadow(0 16px 22px rgba(0,0,0,.4)); }
+    .pin-btn .face svg { width: 100%; height: 100%; display: block; overflow: visible; }
+    .pin-btn:focus-visible .fundo, .pin-btn[aria-pressed="true"] .fundo { transform: translateY(12%); transition: transform .35s var(--bounce) .1s; }
+    .pin-btn:focus-visible .face, .pin-btn[aria-pressed="true"] .face { transform: translateY(-4%) rotate(7deg); transition: transform .45s var(--bounce) .1s; }
+    .pin-btn:focus-visible { outline: none; }
+    .pin-btn:focus-visible .face svg .anel { stroke: var(--dourado-claro); stroke-width: 6; }
+    .aba { /* aba articulada da prateleira */
+      position: absolute; left: 22%; right: 22%; bottom: -26px; height: 20px; border-radius: 0 0 8px 8px;
+      background: linear-gradient(var(--dourado-escuro), #7d5a0d); transform-origin: top; transform: perspective(300px) rotateX(-90deg);
+      transition: transform .4s var(--smooth); z-index: 1;
+    }
+    @media (hover: hover) {
+      .pin-btn:hover .fundo { transform: translateY(12%); transition: transform .35s var(--bounce) .1s; }
+      .pin-btn:hover .face { transform: translateY(-4%) rotate(7deg); transition: transform .45s var(--bounce) .1s; }
+      .pin-btn:hover ~ .aba { transform: perspective(300px) rotateX(0deg); transition: transform .35s var(--bounce) .1s; }
+    }
+    .pin-btn:focus-visible ~ .aba, .pin-btn[aria-pressed="true"] ~ .aba { transform: perspective(300px) rotateX(0deg); transition: transform .35s var(--bounce) .1s; }
+    .etiquetas { display: grid; grid-template-columns: repeat(2, minmax(0, 300px)); justify-content: center; column-gap: min(12vw, 140px); padding: 0 9%; }
+    .etiqueta { margin-top: 40px; text-align: center; font-family: var(--serif); font-size: clamp(20px, 2vw, 26px); }
+    .etiqueta small { display: block; font-family: var(--sans); font-size: 12px; letter-spacing: .2em; text-transform: uppercase; color: var(--dourado); margin-top: 2px; }
+    @media (max-width: 640px) {
+      .estante { column-gap: 6%; padding: 0 4%; }
+      .estante::after { left: 2%; right: 2%; }
+      .etiquetas { column-gap: 6%; padding: 0 4%; }
+      .pin-btn { aspect-ratio: .65; }
+    }
+    @media (prefers-reduced-motion: reduce) { .pin-btn .fundo, .pin-btn .face, .aba { transition: none !important; } }
+
+    .detalhe { margin-top: 56px; background: rgba(246,239,223,.04); border: 1px solid rgba(217,166,46,.22); border-radius: 24px; padding: clamp(22px, 4vw, 44px); }
+    .detalhe .vazio { text-align: center; opacity: .75; margin: 0; }
+    .detalhe h3 { font-family: var(--serif); font-weight: 600; font-size: clamp(26px, 3vw, 38px); margin: 0 0 8px; }
+    .chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 18px 0; padding: 0; list-style: none; }
+    .chips li { font-size: 13px; border: 1px solid rgba(217,166,46,.5); border-radius: 999px; padding: 6px 12px; }
+    .inclui { display: flex; flex-wrap: wrap; gap: 8px 22px; margin: 0 0 26px; padding: 0; list-style: none; }
+    .inclui li::before { content: "✓ "; color: var(--dourado); font-weight: 600; }
+    .topo-pacote { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: clamp(22px, 4vw, 48px); align-items: center; }
+    .topo-pacote .capa { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: var(--raio); }
+    .lista-titulo { margin: 40px 0 6px; font-size: 12px; letter-spacing: .24em; text-transform: uppercase; color: var(--dourado); font-weight: 600; }
+    .lugares { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 40px; }
+    .lugares li { display: flex; align-items: baseline; gap: 12px; padding: 14px 0; border-bottom: 1px solid rgba(246,239,223,.12); }
+    .lugares .nome { flex: 1; font-size: 16px; }
+    .lugares .tag { font-size: 11px; letter-spacing: .12em; text-transform: uppercase; opacity: .55; white-space: nowrap; }
+    .lugares a { font-size: 12px; font-weight: 600; color: var(--dourado-claro); text-decoration: none; white-space: nowrap; }
+    .lugares a:hover { text-decoration: underline; }
+    @media (max-width: 760px) { .topo-pacote { grid-template-columns: 1fr; } .lugares { grid-template-columns: 1fr; } .lugares .tag { display: none; } }
+    .detalhe .acoes { display: flex; gap: 12px; flex-wrap: wrap; }
+    .detalhe.entra { animation: entra .45s var(--smooth); }
+    @keyframes entra { from { opacity: 0; transform: translateY(12px); } }
+    @media (prefers-reduced-motion: reduce) { .detalhe.entra { animation: none; } }
+
+    /* ===== Quem somos ===== */
+    .quem { display: grid; grid-template-columns: 1.05fr 1fr; gap: clamp(28px, 5vw, 70px); align-items: center; }
+    .quem .destaques { display: grid; gap: 0; margin: 0; padding: 0; list-style: none; }
+    .quem .destaques li { padding: 18px 0; border-bottom: 1px solid #ddd0b2; font-size: 18px; color: var(--verde); display: flex; gap: 14px; align-items: center; }
+    .quem .destaques li::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--dourado); flex: none; }
+    @media (max-width: 900px) { .quem { grid-template-columns: 1fr; } }
+
+
+    /* ===== Onde estamos ===== */
+    .onde { display: grid; grid-template-columns: 1fr 1.3fr; gap: clamp(24px, 4vw, 56px); align-items: stretch; }
+    .onde .mapa { border-radius: var(--raio); overflow: hidden; min-height: 340px; background: var(--verde-2); border: 1px solid rgba(217,166,46,.25); }
+    .onde iframe { width: 100%; height: 100%; min-height: 340px; border: 0; display: block; }
+    .onde address { font-style: normal; font-size: 18px; margin: 18px 0; }
+    .onde .acoes { display: flex; gap: 12px; flex-wrap: wrap; }
+    @media (max-width: 900px) { .onde { grid-template-columns: 1fr; } }
+
+    /* ===== Dúvidas ===== */
+    .faq { max-width: 860px; margin: 40px auto 0; }
+    .faq details { border-bottom: 1px solid #ddd0b2; }
+    .faq summary { color: var(--verde); }
+    .faq summary { cursor: pointer; list-style: none; padding: 20px 40px 20px 0; font-size: 17px; font-weight: 600; position: relative; }
+    .faq summary::-webkit-details-marker { display: none; }
+    .faq summary::after { content: "+"; position: absolute; right: 6px; top: 14px; font-size: 26px; color: var(--dourado-escuro); transition: transform .3s var(--smooth); }
+    .faq details[open] summary::after { transform: rotate(45deg); }
+    .faq details p { margin: 0 0 20px; opacity: .85; }
+
+    /* ===== Reserva ===== */
+    .reserva { display: grid; grid-template-columns: .9fr 1.1fr; gap: clamp(28px, 5vw, 70px); }
+    .form { background: #fffaf0; border: 1px solid var(--creme-2); border-radius: 24px; padding: clamp(20px, 3.5vw, 36px); display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .form .full { grid-column: 1 / -1; }
+    .form label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px; color: var(--verde); }
+    .form input, .form select, .form textarea { width: 100%; font: 500 15px var(--sans); color: var(--tinta); background: white; border: 1px solid #d9cfb6; border-radius: 12px; padding: 12px 14px; }
+    .form textarea { min-height: 96px; resize: vertical; }
+    .form input:focus, .form select:focus, .form textarea:focus { outline: 2px solid var(--dourado); border-color: transparent; }
+    .opcoes { display: flex; gap: 8px; flex-wrap: wrap; }
+    .opcoes label { margin: 0; font-weight: 500; font-size: 14px; color: var(--tinta); border: 1px solid #d9cfb6; border-radius: 999px; padding: 8px 14px; cursor: pointer; background: white; }
+    .opcoes input { position: absolute; opacity: 0; pointer-events: none; width: auto; }
+    .opcoes input:checked + span { color: var(--verde); font-weight: 600; }
+    .opcoes label:has(input:checked) { background: var(--verde); border-color: var(--verde); }
+    .opcoes label:has(input:checked) span { color: var(--creme); }
+    .opcoes label:has(input:focus-visible) { outline: 2px solid var(--dourado); outline-offset: 2px; }
+    fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
+    legend { font-size: 13px; font-weight: 600; margin-bottom: 8px; color: var(--verde); padding: 0; }
+    .escolha-lugares { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 18px; font-size: 14px; max-height: 260px; overflow: auto; padding: 12px; border: 1px solid #d9cfb6; border-radius: 12px; background: white; }
+    .escolha-lugares h5 { grid-column: 1 / -1; margin: 6px 0 2px; font-size: 12px; letter-spacing: .14em; text-transform: uppercase; color: var(--dourado-escuro); }
+    .escolha-lugares label { font-weight: 500; color: var(--tinta); margin: 0; display: flex; gap: 8px; align-items: flex-start; font-size: 14px; }
+    .escolha-lugares input { width: auto; margin-top: 4px; }
+    .form .enviar { grid-column: 1 / -1; display: flex; gap: 14px; align-items: center; flex-wrap: wrap; }
+    .form .btn-ouro { border: 0; }
+    .form .btn-ouro[disabled] { opacity: .6; cursor: wait; transform: none; }
+    .msg { font-size: 14px; margin: 0; }
+    .msg.ok { color: var(--verde-3); font-weight: 600; }
+    .msg.erro { color: #a32222; font-weight: 600; }
+    .reserva .lado p { margin: 0 0 14px; }
+    .reserva .lado ul { padding-left: 18px; margin: 0 0 18px; }
+    @media (max-width: 900px) { .reserva { grid-template-columns: 1fr; } }
+    @media (max-width: 560px) { .form { grid-template-columns: 1fr; } .escolha-lugares { grid-template-columns: 1fr; } }
+
+    /* ===== Rodapé ===== */
+    footer { background: #001a14; padding: 56px 0 28px; font-size: 14px; }
+    footer .cols { display: grid; grid-template-columns: 1.4fr 1fr 1fr; gap: 30px; }
+    footer img { height: 52px; width: auto; margin-bottom: 14px; }
+    footer h4 { font-size: 12px; letter-spacing: .2em; text-transform: uppercase; color: var(--dourado); margin: 6px 0 12px; }
+    footer ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+    footer a { text-decoration: none; opacity: .85; }
+    footer a:hover { opacity: 1; color: var(--dourado-claro); }
+    footer .base { border-top: 1px solid rgba(246,239,223,.12); margin-top: 36px; padding-top: 18px; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 10px; opacity: .65; font-size: 12.5px; }
+    @media (max-width: 760px) { footer .cols { grid-template-columns: 1fr; } }
+
+    /* ===== WhatsApp flutuante ===== */
+    .wpp { position: fixed; right: 18px; bottom: 18px; z-index: 60; display: inline-flex; align-items: center; gap: 10px; background: #1f9d55; color: white; text-decoration: none; border-radius: 999px; padding: 12px 18px 12px 14px; font: 600 14px var(--sans); box-shadow: 0 12px 28px rgba(0,0,0,.35); transition: transform .2s var(--smooth); }
+    .wpp:hover { transform: translateY(-3px); }
+    .wpp svg { width: 26px; height: 26px; }
+    @media (max-width: 560px) { .wpp span { display: none; } .wpp { padding: 14px; } }
+  </style>
+</head>
+<body>
+
+  <!-- ===== Cabeçalho ===== -->
+  <div class="topo" id="topo">
+    <div class="barra">
+      <div class="wrap">
+        <div class="grupo">
+          <a href="https://wa.me/5555984021426" target="_blank" rel="noopener">WhatsApp (55) 98402-1426</a>
+          <a class="so-desktop" href="#onde">Av. Tamandaré, 1863 · Centro · Santana do Livramento</a>
+        </div>
+        <div class="grupo">
+          <span class="info" id="clima" hidden></span>
+          <span class="info" id="cotacao" hidden title="Cotação comercial de referência"></span>
+        </div>
+      </div>
+    </div>
+    <nav class="nav" aria-label="Principal">
+      <div class="wrap">
+        <a class="marca" href="#inicio" aria-label="Entre Fronteiras Turismo, início"><img src="img/logo-header.webp" alt="Entre Fronteiras Turismo" width="1500" height="400" /></a>
+        <button class="menu-btn" id="menu-btn" aria-expanded="false" aria-controls="menu">Menu</button>
+        <ul id="menu">
+          <li><a href="#servicos">Serviços</a></li>
+          <li><a href="#passeios">Passeios</a></li>
+          <li><a href="#quem-somos">Quem somos</a></li>
+          <li><a href="#duvidas">Dúvidas</a></li>
+          <li><a class="btn btn-ouro" href="#reserva">Reservar</a></li>
+        </ul>
+      </div>
+    </nav>
+  </div>
+
+  <main>
+  <!-- ===== Início (animação Strata) ===== -->
+  <section class="strata-runway" id="inicio" aria-label="Boas-vindas">
+    <div class="strata-stage">
+      <div class="strata-photo">
+        <img src="img/hero.webp" alt="Trem atravessando o campo entre vinhedos, com um cerro ao fundo" width="1600" height="898" />
+        <div class="legenda">
+          <div class="eyebrow">Santana do Livramento · Rivera</div>
+          <h1>Dois países, uma só fronteira para descobrir</h1>
+          <div class="acoes">
+            <a class="btn btn-ouro" href="#passeios">Ver passeios</a>
+            <a class="btn btn-linha" href="#reserva">Reservar</a>
+          </div>
+        </div>
+      </div>
+      <div class="strata-paper">
+        <img class="logo" src="img/logo.webp" alt="Entre Fronteiras Turismo" width="1600" height="533" />
+        <p class="frase">Bem-vindo à Fronteira da Paz</p>
+        <div class="rolar" aria-hidden="true">Role para descobrir<span></span></div>
+      </div>
+      <div class="strata-controls">
+        <button type="button" id="strata-pause" aria-pressed="false">Pausar</button>
+        <button type="button" id="strata-replay">Repetir</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== Serviços ===== -->
+  <section class="secao creme" id="servicos">
+    <div class="wrap centro">
+      <div class="eyebrow">O que fazemos</div>
+      <h2 class="titulo">Tudo para você curtir a fronteira</h2>
+      <div class="servicos-grid" style="text-align:left">
+        <article class="servico">
+          <div class="num">01</div>
+          <h3>Passeio Turístico</h3>
+          <p>Praças, cerros e vinícolas.</p>
+        </article>
+        <article class="servico">
+          <div class="num">02</div>
+          <h3>Passeio de Compras</h3>
+          <p>Shoppings e free shops.</p>
+        </article>
+        <article class="servico">
+          <div class="num">03</div>
+          <h3>Guarda-Compras</h3>
+          <p>Suas sacolas guardadas.</p>
+        </article>
+        <article class="servico">
+          <div class="num">04</div>
+          <h3>Informações</h3>
+          <p>Dicas e indicação de hospedagem.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== Passeios ===== -->
+  <section class="secao passeios" id="passeios">
+    <div class="wrap">
+      <div class="centro">
+        <div class="eyebrow">Escolha o seu</div>
+        <h2 class="titulo" style="font-size:clamp(40px,6vw,84px)">Nossos Passeios</h2>
+      </div>
+
+      <div class="estante" role="group" aria-label="Passeios">
+        <div class="pin-item">
+          <button class="pin-btn" type="button" aria-pressed="false" data-pacote="turistico" aria-label="Passeio Turístico">
+            <span class="fundo" aria-hidden="true"></span>
+            <span class="face" aria-hidden="true">
+              <svg viewBox="0 0 100 128" preserveAspectRatio="xMidYMid meet">
+                <defs><clipPath id="pin-a"><path d="M50 124 C38 104 6 82 6 48 A44 44 0 1 1 94 48 C94 82 62 104 50 124 Z"/></clipPath></defs>
+                <image href="img/hero.webp" x="0" y="0" width="100" height="128" preserveAspectRatio="xMaxYMid slice" clip-path="url(#pin-a)"/>
+                <path class="anel" d="M50 124 C38 104 6 82 6 48 A44 44 0 1 1 94 48 C94 82 62 104 50 124 Z" fill="none" stroke="var(--dourado)" stroke-width="5"/>
+              </svg>
+            </span>
+          </button>
+          <span class="aba" aria-hidden="true"></span>
+        </div>
+        <div class="pin-item">
+          <button class="pin-btn" type="button" aria-pressed="false" data-pacote="compras" aria-label="Passeio de Compras">
+            <span class="fundo" aria-hidden="true"></span>
+            <span class="face" aria-hidden="true">
+              <svg viewBox="0 0 100 128" preserveAspectRatio="xMidYMid meet">
+                <defs><clipPath id="pin-b"><path d="M50 124 C38 104 6 82 6 48 A44 44 0 1 1 94 48 C94 82 62 104 50 124 Z"/></clipPath></defs>
+                <image href="img/local-guarda-compras.webp" x="0" y="0" width="100" height="128" preserveAspectRatio="xMidYMid slice" clip-path="url(#pin-b)"/>
+                <path class="anel" d="M50 124 C38 104 6 82 6 48 A44 44 0 1 1 94 48 C94 82 62 104 50 124 Z" fill="none" stroke="var(--dourado)" stroke-width="5"/>
+              </svg>
+            </span>
+          </button>
+          <span class="aba" aria-hidden="true"></span>
+        </div>
+      </div>
+      <div class="etiquetas">
+        <div class="etiqueta">Turístico<small>Ao ar livre</small></div>
+        <div class="etiqueta">Compras<small>Lojas e free shops</small></div>
+      </div>
+      <p class="sr-only" role="status" aria-live="polite" id="estado-pacote"></p>
+
+      <div class="detalhe" id="detalhe" aria-live="polite">
+        <p class="vazio">Toque em um pin para ver o roteiro.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== Quem somos ===== -->
+  <section class="secao creme" id="quem-somos">
+    <div class="wrap quem">
+      <div>
+        <div class="eyebrow">Quem somos</div>
+        <h2 class="titulo">Gente da fronteira, recebendo você como em casa</h2>
+        <p class="lead">Guias que conhecem cada canto da Fronteira da Paz.</p>
+      </div>
+      <ul class="destaques">
+        <li>Guia em todos os passeios</li>
+        <li>Grupo ou privado</li>
+        <li>Horários combinados</li>
+        <li>Roteiro personalizado</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ===== Onde estamos ===== -->
+  <section class="secao" id="onde">
+    <div class="wrap onde">
+      <div>
+        <div class="eyebrow">Ponto de encontro</div>
+        <h2 class="titulo">Onde estamos</h2>
+        <address>Av. Tamandaré, nº 1863<br />Centro · Santana do Livramento – RS</address>
+        <div class="acoes" style="margin-top:20px">
+          <a class="btn btn-ouro" href="https://www.google.com/maps/dir/?api=1&destination=Av.%20Tamandar%C3%A9%2C%201863%2C%20Centro%2C%20Santana%20do%20Livramento%20-%20RS" target="_blank" rel="noopener">Como chegar</a>
+          <a class="btn btn-linha" href="https://wa.me/5555984021426" target="_blank" rel="noopener">Falar no WhatsApp</a>
+        </div>
+      </div>
+      <div class="mapa">
+        <iframe title="Mapa: Av. Tamandaré, 1863, Santana do Livramento" loading="lazy" referrerpolicy="no-referrer-when-downgrade"
+          src="https://www.google.com/maps?q=Av.%20Tamandar%C3%A9%2C%201863%2C%20Centro%2C%20Santana%20do%20Livramento%20-%20RS&output=embed"></iframe>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== Dúvidas ===== -->
+  <section class="secao creme" id="duvidas">
+    <div class="wrap">
+      <div class="centro">
+        <div class="eyebrow">Perguntas frequentes</div>
+        <h2 class="titulo">Ficou com alguma dúvida?</h2>
+      </div>
+      <div class="faq">
+        <details><summary>Como faço para reservar?</summary><p>Pelo formulário abaixo ou pelo WhatsApp.</p></details>
+        <details><summary>Quanto custa?</summary><p>Depende do passeio e do número de pessoas. Peça seu orçamento.</p></details>
+        <details><summary>Em grupo ou privado?</summary><p>Temos as duas opções.</p></details>
+        <details><summary>O que está incluído?</summary><p>Guia em todos os passeios e degustação nas vinícolas.</p></details>
+        <details><summary>Posso montar meu roteiro?</summary><p>Sim! Escolha "Roteiro personalizado" no formulário.</p></details>
+        <details><summary>O que é o Guarda-Compras?</summary><p>Você deixa suas sacolas conosco e retira quando quiser.</p></details>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== Reserva ===== -->
+  <section class="secao" id="reserva">
+    <div class="wrap reserva">
+      <div class="lado">
+        <div class="eyebrow">Reserva</div>
+        <h2 class="titulo">Vamos montar o seu passeio?</h2>
+        <p class="lead">Respondemos pelo WhatsApp.</p>
+      </div>
+
+      <form class="form" id="form-reserva" novalidate>
+        <div class="full">
+          <label for="f-nome">Nome completo *</label>
+          <input id="f-nome" name="nome" autocomplete="name" required minlength="2" maxlength="120" />
+        </div>
+        <div>
+          <label for="f-tel">WhatsApp / telefone *</label>
+          <input id="f-tel" name="telefone" type="tel" autocomplete="tel" required minlength="6" maxlength="30" placeholder="(55) 99999-9999" />
+        </div>
+        <div>
+          <label for="f-email">E-mail</label>
+          <input id="f-email" name="email" type="email" autocomplete="email" maxlength="160" />
+        </div>
+        <fieldset class="full">
+          <legend>Passeio *</legend>
+          <div class="opcoes">
+            <label><input type="radio" name="passeio" value="Turístico" required /><span>Turístico</span></label>
+            <label><input type="radio" name="passeio" value="Compras" /><span>Compras</span></label>
+            <label><input type="radio" name="passeio" value="Personalizado" /><span>Roteiro personalizado</span></label>
+          </div>
+        </fieldset>
+        <fieldset>
+          <legend>Duração</legend>
+          <div class="opcoes">
+            <label><input type="radio" name="duracao" value="Meio dia" checked /><span>Meio dia</span></label>
+            <label><input type="radio" name="duracao" value="Dia inteiro" /><span>Dia inteiro</span></label>
+          </div>
+        </fieldset>
+        <fieldset>
+          <legend>Modalidade</legend>
+          <div class="opcoes">
+            <label><input type="radio" name="modalidade" value="Em grupo" checked /><span>Em grupo</span></label>
+            <label><input type="radio" name="modalidade" value="Privado" /><span>Privado</span></label>
+          </div>
+        </fieldset>
+        <div>
+          <label for="f-data">Data preferida *</label>
+          <input id="f-data" name="data_preferida" type="date" required />
+        </div>
+        <div>
+          <label for="f-pessoas">Número de pessoas *</label>
+          <input id="f-pessoas" name="pessoas" type="number" min="1" max="60" value="2" required />
+        </div>
+        <fieldset class="full" id="campo-lugares" hidden>
+          <legend>Quais lugares você quer conhecer?</legend>
+          <div class="escolha-lugares" id="lista-lugares"></div>
+        </fieldset>
+        <div class="full">
+          <label for="f-msg">Mensagem</label>
+          <textarea id="f-msg" name="mensagem" maxlength="1000" placeholder="Opcional"></textarea>
+        </div>
+        <div class="enviar">
+          <button class="btn btn-ouro" type="submit" id="f-enviar">Enviar reserva</button>
+          <p class="msg" id="f-msg-status" role="status" aria-live="polite"></p>
+        </div>
+      </form>
+    </div>
+  </section>
+  </main>
+
+  <!-- ===== Rodapé ===== -->
+  <footer>
+    <div class="wrap">
+      <div class="cols">
+        <div>
+          <img src="img/logo-header.webp" alt="Entre Fronteiras Turismo" width="1500" height="400" loading="lazy" />
+        </div>
+        <div>
+          <h4>Contato</h4>
+          <ul>
+            <li><a href="https://wa.me/5555984021426" target="_blank" rel="noopener">WhatsApp (55) 98402-1426</a></li>
+            <li>Av. Tamandaré, nº 1863<br />Centro · Santana do Livramento – RS</li>
+          </ul>
+        </div>
+        <div>
+          <h4>Navegue</h4>
+          <ul>
+            <li><a href="#servicos">Serviços</a></li>
+            <li><a href="#passeios">Passeios</a></li>
+            <li><a href="#quem-somos">Quem somos</a></li>
+            <li><a href="#duvidas">Dúvidas</a></li>
+            <li><a href="#reserva">Reservar</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="base">
+        <span>© <span id="ano">2026</span> Entre Fronteiras Turismo</span>
+        <span>Desenvolvido por Enzo Borges</span>
+      </div>
+    </div>
+  </footer>
+
+  <a class="wpp" href="https://wa.me/5555984021426?text=Ol%C3%A1!%20Vim%20pelo%20site%20e%20quero%20saber%20mais%20sobre%20os%20passeios." target="_blank" rel="noopener" aria-label="Falar no WhatsApp">
+    <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.5 8.5 0 0 1-12.6 7.4L3 20.5l1.6-5.2A8.5 8.5 0 1 1 21 11.5Z"/><path d="M9 8.8c0 3 2.2 5.6 5.4 6.2l1.1-1.2-1.6-.9-.8.8c-1.2-.5-2.1-1.4-2.6-2.6l.8-.8-.9-1.6L9.2 9"/></svg>
+    <span>Fale conosco</span>
+  </a>
+
+<script>
+(() => {
+  "use strict";
+  const runway = document.querySelector(".strata-runway");
+  const stage  = runway.querySelector(".strata-stage");
+  const paper  = runway.querySelector(".strata-paper");
+  const btnPause = document.getElementById("strata-pause");
+  const btnReplay = document.getElementById("strata-replay");
+
+  const PATH_OK = window.CSS && CSS.supports && CSS.supports("clip-path", 'path(evenodd, "M0 0H1V1Z")');
+  const reduceMQ = matchMedia("(prefers-reduced-motion: reduce)");
+  const finePointer = matchMedia("(pointer: fine)");
+  const CELL = 16;
+  const FRAME_MS = 1000 / 30;
+
+  // ---------- Ruido coerente (value noise) ----------
+  const fract = (x) => x - Math.floor(x);
+  const hash = (x, y, s) => fract(Math.sin(127.1 * x + 311.7 * y + 74.7 * s) * 43758.5453);
+  function N(x, y, s) {
+    const xi = Math.floor(x), yi = Math.floor(y);
+    let fx = x - xi, fy = y - yi;
+    fx = fx * fx * (3 - 2 * fx); fy = fy * fy * (3 - 2 * fy);
+    const a = hash(xi, yi, s), b = hash(xi + 1, yi, s), c = hash(xi, yi + 1, s), d = hash(xi + 1, yi + 1, s);
+    const top = a + (b - a) * fx, bot = c + (d - c) * fx;
+    return top + (bot - top) * fy;
+  }
+  const F = (x, y, s) => .66 * N(x, y, s) + .34 * N(2.03 * (.8 * x + .6 * y), 2.03 * (-.6 * x + .8 * y), s);
+  function warped(x, y, s) {
+    const a = F(x, y, s), b = F(x + 5.2, y + 1.3, s);
+    const c = F(x + 1.25 * a, y + 1.25 * b, s);
+    const d = F(4.1 * x + a, 4.1 * y + b, s);
+    return Math.tanh((.84 * c + .16 * d - .478) / .26);
+  }
+
+  // ---------- Estado ----------
+  let W = 0, H = 0, cols = 0, rows = 0, nh = 0;
+  let gx, gy, cArr, n0, n1, field, nodeX, nodeY, links, visited, used, usedCount = 0, ptsX, ptsY;
+  let progress = 0, lastProgress = 0, vel = 0, phase = 0;
+  let paused = false, visible = true, raf = 0, lastT = 0, lastFrame = 0, running = false;
+  const drops = [];
+  let lastPtr = null;
+
+  function rebuild() {
+    const r = stage.getBoundingClientRect();
+    W = Math.max(1, Math.round(r.width)); H = Math.max(1, Math.round(r.height));
+    cols = Math.ceil(W / CELL) + 3;
+    rows = Math.ceil(H / CELL) + 4;
+    const n = cols * rows;
+    gx = new Float32Array(cols); gy = new Float32Array(rows); cArr = new Float32Array(cols);
+    for (let i = 0; i < cols; i++) {
+      gx[i] = (i - 1) * CELL;
+      const t = Math.min(.5, Math.max(-.5, gx[i] / W - .5));
+      cArr[i] = Math.max(0, Math.cos(Math.PI * t));
+    }
+    for (let j = 0; j < rows; j++) gy[j] = (j - 1) * CELL;
+    n0 = new Float32Array(n); n1 = new Float32Array(n); field = new Float32Array(n);
+    const scale = 230 * Math.max(.3, W / 1440);
+    for (let j = 0; j < rows; j++) for (let i = 0; i < cols; i++) {
+      const sx = gx[i] / scale, sy = gy[j] / scale, k = j * cols + i;
+      n0[k] = warped(sx, sy, 1);
+      n1[k] = warped(sx, sy, 138.13);
+    }
+    nh = rows * (cols - 1);
+    const edges = nh + cols * (rows - 1);
+    nodeX = new Float32Array(edges); nodeY = new Float32Array(edges);
+    links = new Int32Array(edges * 2).fill(-1);
+    visited = new Uint8Array(edges);
+    used = new Int32Array(edges);
+    ptsX = new Float32Array(edges); ptsY = new Float32Array(edges);
+  }
+
+  // ---------- Progresso nativo do scroll ----------
+  function readProgress() {
+    const r = runway.getBoundingClientRect();
+    const span = r.height - stage.offsetHeight;
+    return span > 0 ? Math.min(1, Math.max(0, -r.top / span)) : 0;
+  }
+
+  // ---------- Gotas (ripples do mouse) ----------
+  function rippleAt(x, y, now) {
+    let s = 0;
+    for (let k = 0; k < drops.length; k++) {
+      const d = drops[k], age = (now - d.t0) / 1100;
+      if (age >= 1) continue;
+      const e = 1 - (1 - age) * (1 - age);           // ease-out quadrático
+      const r = d.r0 * (1 + 1.6 * e);                  // até 2.6x
+      const dx = x - d.x, dy = y - d.y, q = (dx * dx + dy * dy) / (r * r);
+      if (q >= 1) continue;
+      const t = 1 - age, sm = t * t * t * (t * (t * 6 - 15) + 10); // smootherstep
+      const amp = d.a * Math.pow(d.r0 / r, .9) * sm;
+      const f = 1 - q; s += amp * f * f * f;
+    }
+    return s;
+  }
+
+  // ---------- Campo + marching squares ----------
+  function link(a, b) {
+    if (links[2 * a] === -1) { links[2 * a] = b; used[usedCount++] = a; } else links[2 * a + 1] = b;
+    if (links[2 * b] === -1) { links[2 * b] = a; used[usedCount++] = b; } else links[2 * b + 1] = a;
+  }
+  function setH(id, i, j, th) { // aresta horizontal (i,j)-(i+1,j)
+    const a = field[j * cols + i], b = field[j * cols + i + 1], den = b - a;
+    const u = den === 0 ? .5 : Math.min(1, Math.max(0, (th - a) / den));
+    nodeX[id] = gx[i] + u * CELL; nodeY[id] = gy[j];
+  }
+  function setV(id, i, j, th) { // aresta vertical (i,j)-(i,j+1)
+    const a = field[j * cols + i], b = field[(j + 1) * cols + i], den = b - a;
+    const u = den === 0 ? .5 : Math.min(1, Math.max(0, (th - a) / den));
+    nodeX[id] = gx[i]; nodeY[id] = gy[j] + u * CELL;
+  }
+
+  function buildPath(p, now) {
+    const th = H * (1.22 - 1.5 * p) - vel * .55 * .13 * H;
+    const cp = Math.cos(phase), sp = Math.sin(phase);
+    const A = .13 * H;
+    const hasDrops = drops.length > 0;
+    for (let j = 0; j < rows; j++) {
+      const y = gy[j];
+      for (let i = 0; i < cols; i++) {
+        const k = j * cols + i;
+        if (i === 0 || i === cols - 1 || j === 0 || j === rows - 1) { field[k] = -1e9; continue; }
+        if (j === rows - 2) { field[k] = 1e9; continue; }
+        const c = cArr[i], a = n0[k];
+        let nz = a + (.15 + .85 * c) * .85 * (a * cp - a + n1[k] * sp);
+        if (nz < 0) nz *= .4;
+        const rip = hasDrops ? rippleAt(gx[i], y, now) : 0;
+        field[k] = y + p * (A * c * c + rip + A * (.5 + .5 * c) * nz);
+      }
+    }
+    // reset
+    for (let q = 0; q < usedCount; q++) { const id = used[q]; links[2 * id] = links[2 * id + 1] = -1; visited[id] = 0; }
+    usedCount = 0;
+
+    for (let j = 0; j < rows - 1; j++) for (let i = 0; i < cols - 1; i++) {
+      const tl = field[j * cols + i], tr = field[j * cols + i + 1], br = field[(j + 1) * cols + i + 1], bl = field[(j + 1) * cols + i];
+      const code = (tl < th ? 8 : 0) | (tr < th ? 4 : 0) | (br < th ? 2 : 0) | (bl < th ? 1 : 0);
+      if (code === 0 || code === 15) continue;
+      const T = j * (cols - 1) + i, B = (j + 1) * (cols - 1) + i, L = nh + j * cols + i, R = nh + j * cols + i + 1;
+      const needT = () => setH(T, i, j, th), needB = () => setH(B, i, j + 1, th);
+      const needL = () => setV(L, i, j, th), needR = () => setV(R, i + 1, j, th);
+      switch (code) {
+        case 1: case 14: needL(); needB(); link(L, B); break;
+        case 2: case 13: needB(); needR(); link(B, R); break;
+        case 3: case 12: needL(); needR(); link(L, R); break;
+        case 4: case 11: needT(); needR(); link(T, R); break;
+        case 6: case 9:  needT(); needB(); link(T, B); break;
+        case 7: case 8:  needT(); needL(); link(T, L); break;
+        case 5: case 10: {
+          needT(); needB(); needL(); needR();
+          const mean = (tl + tr + br + bl) / 4;
+          if ((code === 5) === (mean < th)) { link(T, L); link(B, R); } else { link(T, R); link(L, B); }
+          break;
+        }
+      }
+    }
+
+    const minArea = Math.pow(45 * Math.max(.3, W / 1440), 2) * .25;
+    let d = "M0 0H" + W + "V" + H + "H0Z";
+    const r1 = (v) => Math.round(v * 10) / 10;
+    for (let q = 0; q < usedCount; q++) {
+      const start = used[q];
+      if (visited[start]) continue;
+      let n = 0, prev = -1, cur = start, closed = false;
+      while (cur !== -1 && !visited[cur]) {
+        visited[cur] = 1; ptsX[n] = nodeX[cur]; ptsY[n] = nodeY[cur]; n++;
+        const s0 = links[2 * cur], s1 = links[2 * cur + 1];
+        const next = s0 !== prev ? s0 : s1;
+        prev = cur; cur = next;
+        if (cur === start) { closed = true; break; }
+      }
+      if (!closed || n < 3) continue;
+      let area = 0;
+      for (let v = 0; v < n; v++) { const w = (v + 1) % n; area += ptsX[v] * ptsY[w] - ptsX[w] * ptsY[v]; }
+      if (Math.abs(area) / 2 < minArea) continue;
+      const mx = (ptsX[n - 1] + ptsX[0]) / 2, my = (ptsY[n - 1] + ptsY[0]) / 2;
+      d += "M" + r1(mx) + " " + r1(my);
+      for (let v = 0; v < n; v++) {
+        const w = (v + 1) % n;
+        d += "Q" + r1(ptsX[v]) + " " + r1(ptsY[v]) + " " + r1((ptsX[v] + ptsX[w]) / 2) + " " + r1((ptsY[v] + ptsY[w]) / 2);
+      }
+      d += "Z";
+    }
+    return d;
+  }
+
+  // ---------- Render ----------
+  function apply(p, now) {
+    if (reduceMQ.matches) {               // movimento reduzido: troca instantânea no meio
+      const show = p < .5;
+      paper.style.visibility = show ? "visible" : "hidden";
+      paper.style.clipPath = "none";
+      return;
+    }
+    if (p <= 0) { paper.style.visibility = "visible"; paper.style.clipPath = "none"; return; }
+    if (p >= 1) { paper.style.visibility = "hidden"; return; }
+    paper.style.visibility = "visible";
+    if (!PATH_OK) { paper.style.clipPath = "inset(0 0 " + (p * 100).toFixed(2) + "% 0)"; return; }
+    paper.style.clipPath = 'path(evenodd, "' + buildPath(p, now) + '")';
+  }
+
+  function frame(t) {
+    raf = 0;
+    if (!running) return;
+    raf = requestAnimationFrame(frame);
+    if (t - lastFrame < FRAME_MS - 1) return;
+    const dt = Math.min(.1, (t - (lastT || t)) / 1000) || 1 / 30;
+    lastT = t; lastFrame = t;
+    if (!paused) {
+      progress = readProgress();
+      const target = Math.max(-1, Math.min(1, dt > 0 ? (progress - lastProgress) * H / dt / 2600 : 0));
+      vel += (target - vel) * .13;
+      lastProgress = progress;
+      phase += dt * .15 * (1 + Math.abs(vel) * 2.2) * Math.PI * 2;
+      for (let k = drops.length - 1; k >= 0; k--) if (t - drops[k].t0 >= 1100) drops.splice(k, 1);
+    }
+    apply(progress, paused ? pausedAt : t);
+  }
+  let pausedAt = 0;
+
+  function shouldRun() { return visible && !document.hidden && !paused && !reduceMQ.matches; }
+  function sync() {
+    const want = shouldRun();
+    if (want && !running) { running = true; lastT = 0; raf = requestAnimationFrame(frame); }
+    else if (!want && running) { running = false; if (raf) cancelAnimationFrame(raf); raf = 0; }
+    if (reduceMQ.matches) apply(readProgress(), performance.now());
+  }
+
+  // ---------- Eventos ----------
+  function onPointerMove(e) {
+    if (e.pointerType !== "mouse" || !finePointer.matches || paused || reduceMQ.matches) return;
+    const now = performance.now(), r = stage.getBoundingClientRect();
+    const x = e.clientX - r.left, y = e.clientY - r.top;
+    if (lastPtr) {
+      const dt = (now - lastPtr.t) / 1000;
+      if (dt > .03) {
+        const vy = (y - lastPtr.y) / dt;
+        if (Math.abs(vy) > 60 && progress > 0 && progress < 1) {
+          const a = Math.max(-1, Math.min(1, -vy / 900)) * .18 * H;
+          drops.push({ x, y, t0: now, r0: 90 * W / 1440, a });
+          if (drops.length > 28) drops.shift();
+        }
+        lastPtr = { x, y, t: now };
+      }
+    } else lastPtr = { x, y, t: now };
+  }
+  function onScrollReduced() { if (reduceMQ.matches && !paused) apply(readProgress(), 0); }
+  function onVisibility() { sync(); }
+  function onReduce() { drops.length = 0; sync(); apply(readProgress(), performance.now()); }
+
+  btnPause.addEventListener("click", () => {
+    paused = !paused;
+    btnPause.setAttribute("aria-pressed", String(paused));
+    btnPause.textContent = paused ? "Continuar" : "Pausar";
+    if (paused) pausedAt = performance.now(); else { lastProgress = readProgress(); }
+    sync();
+  });
+  btnReplay.addEventListener("click", () => {
+    paused = false; btnPause.setAttribute("aria-pressed", "false"); btnPause.textContent = "Pausar";
+    drops.length = 0; vel = 0; phase = 0;
+    window.scrollTo({ top: runway.offsetTop, behavior: reduceMQ.matches ? "auto" : "smooth" });
+    lastProgress = 0; sync();
+  });
+
+  const io = new IntersectionObserver((ents) => { visible = ents[0].isIntersecting; sync(); });
+  const ro = new ResizeObserver(() => { rebuild(); apply(readProgress(), performance.now()); });
+
+  async function start() {
+    const imgs = [...runway.querySelectorAll("img")];
+    try { await Promise.all(imgs.map((im) => im.decode().catch(() => {}))); } catch (_) {}
+    try { await document.fonts.ready; } catch (_) {}
+    rebuild();
+    progress = lastProgress = readProgress();
+    apply(progress, performance.now());
+    io.observe(runway); ro.observe(stage);
+    stage.addEventListener("pointermove", onPointerMove);
+    window.addEventListener("scroll", onScrollReduced, { passive: true });
+    document.addEventListener("visibilitychange", onVisibility);
+    reduceMQ.addEventListener("change", onReduce);
+    sync();
+  }
+
+  function destroy() {
+    running = false; if (raf) cancelAnimationFrame(raf);
+    io.disconnect(); ro.disconnect();
+    stage.removeEventListener("pointermove", onPointerMove);
+    window.removeEventListener("scroll", onScrollReduced);
+    document.removeEventListener("visibilitychange", onVisibility);
+    reduceMQ.removeEventListener("change", onReduce);
+    runway.remove();
+  }
+  window.strata = { destroy };
+  start();
+})();
+</script>
+
+<script>
+(() => {
+  "use strict";
+  // =====================================================
+  // CONFIGURAÇÃO
+  // =====================================================
+  const WHATSAPP = "5555984021426";
+  const SUPABASE_URL = "https://xslogdsplmwyjffqedbx.supabase.co";
+  const SUPABASE_KEY = "sb_publishable_O7Z8u7v4il2zQQLQ02fGrg_k89i-EEt"; // chave pública (publishable)
+  const LAT = -30.89, LON = -55.53; // Santana do Livramento (aprox.)
+
+  const $ = (s, el = document) => el.querySelector(s);
+  const $$ = (s, el = document) => [...el.querySelectorAll(s)];
+  const esc = (t) => String(t ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const mapa = (q) => "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(q);
+
+  // =====================================================
+  // DADOS DOS PASSEIOS (edite aqui textos e fotos)
+  // foto: caminho da imagem, ou "" para mostrar "Foto em breve"
+  // =====================================================
+  const PACOTES = {
+    turistico: {
+      nome: "Passeio Turístico",
+      capa: "img/hero.webp",
+      resumo: "O melhor dos dois lados da fronteira, ao ar livre.",
+      chips: ["Meio dia ou dia inteiro", "Grupo ou privado", "Sob consulta"],
+      inclui: ["Guia", "Degustação nas vinícolas"],
+      lugares: [
+        { nome: "Praça Internacional", tag: "Fronteira", texto: "A praça que une os dois países: de um lado o Brasil, do outro o Uruguai.", cidade: "Santana do Livramento" },
+        { nome: "Praça General Osório e Igreja Matriz", tag: "Livramento", texto: "O coração do centro de Santana do Livramento e a sua igreja matriz.", cidade: "Santana do Livramento" },
+        { nome: "Parque Gran Bretaña", tag: "Rivera", texto: "Área verde para caminhar e relaxar em Rivera.", cidade: "Rivera" },
+        { nome: "Praça Artigas e Igreja Matriz", tag: "Rivera", texto: "A praça principal de Rivera e a sua igreja matriz.", cidade: "Rivera" },
+        { nome: "Cerro do Marco", tag: "Mirante", texto: "Um dos mirantes da fronteira, com vista para as duas cidades.", cidade: "Rivera" },
+        { nome: "Vinícola Cordilheira de Sant'Ana", tag: "Vinícola", texto: "Vinhos da Campanha Gaúcha, com degustação incluída.", cidade: "Santana do Livramento" },
+        { nome: "Trem do Pampa, Café Três Estações e Vinícola Almadén", tag: "Experiência", texto: "Passeio de trem pelo pampa, com paradas no café e na vinícola.", cidade: "Santana do Livramento", foto: "img/hero.webp", consulta: "Trem do Pampa" },
+        { nome: "Mini Fazenda Park", tag: "Família", texto: "Contato com os animais e com a vida no campo.", cidade: "Santana do Livramento" },
+        { nome: "My Zoo", tag: "Família", texto: "Passeio para conhecer animais, ideal para ir com crianças.", cidade: "Santana do Livramento" },
+        { nome: "Lo de Beto", tag: "Parada", texto: "Uma parada típica da fronteira.", cidade: "Rivera" },
+        { nome: "Cerro de Palomas", tag: "Natureza", texto: "Paisagem de cerro e a natureza do pampa.", cidade: "Santana do Livramento" },
+      ],
+    },
+    compras: {
+      nome: "Passeio de Compras",
+      capa: "img/local-guarda-compras.webp",
+      resumo: "Os principais shoppings e free shops, sem carregar sacolas.",
+      chips: ["Meio dia ou dia inteiro", "Grupo ou privado", "Sob consulta"],
+      inclui: ["Guia", "Guarda-Compras"],
+      lugares: [
+        { nome: "Siñeriz Shopping", tag: "Shopping" },
+        { nome: "Siñeriz Free Shop", tag: "Free shop" },
+        { nome: "Shopping China", tag: "Shopping" },
+        { nome: "Neutral Free Shop", tag: "Free shop" },
+        { nome: "Barão Free Shop", tag: "Free shop" },
+        { nome: "Duty Free Americas (DFA)", tag: "Free shop" },
+        { nome: "Brasil Free Shop", tag: "Free shop" },
+        { nome: "The Place", tag: "Shopping" },
+        { nome: "Luryx Duty Free", tag: "Free shop" },
+        { nome: "Papatudo Free Shop", tag: "Free shop" },
+        { nome: "Monaco Free Shop", tag: "Free shop" },
+        { nome: "Só Ar Free Shop", tag: "Free shop" },
+      ],
+    },
+  };
+
+  // ---------- Cabeçalho ----------
+  const topo = $("#topo");
+  const barra = $(".barra");
+  const medir = () => topo.style.setProperty("--barra", barra.offsetHeight + "px");
+  medir(); new ResizeObserver(medir).observe(barra);
+  const menu = $("#menu"), menuBtn = $("#menu-btn");
+  let ultimoY = 0;
+  addEventListener("scroll", () => { const y = scrollY; topo.classList.toggle("compacto", y > 40); ultimoY = y; }, { passive: true });
+  menuBtn.addEventListener("click", () => { const a = menu.classList.toggle("aberto"); menuBtn.setAttribute("aria-expanded", String(a)); menuBtn.textContent = a ? "Fechar" : "Menu"; });
+  menu.addEventListener("click", (e) => { if (e.target.closest("a")) { menu.classList.remove("aberto"); menuBtn.setAttribute("aria-expanded", "false"); menuBtn.textContent = "Menu"; } });
+  $("#ano").textContent = new Date().getFullYear();
+
+  // ---------- Estante de passeios ----------
+  const botoes = $$(".pin-btn");
+  const detalhe = $("#detalhe");
+  const estado = $("#estado-pacote");
+
+  function itemLugar(l) {
+    const consulta = (l.consulta || l.nome) + ", " + (l.cidade || "Rivera, Santana do Livramento");
+    return `<li><span class="nome">${esc(l.nome)}</span><span class="tag">${esc(l.tag)}</span>
+      <a href="${mapa(consulta)}" target="_blank" rel="noopener" aria-label="Ver ${esc(l.nome)} no mapa">Mapa ↗</a></li>`;
+  }
+  function mostrar(chave) {
+    if (!chave) {
+      detalhe.innerHTML = '<p class="vazio">Toque em um pin para ver o roteiro.</p>';
+      return;
+    }
+    const p = PACOTES[chave];
+    const valor = chave === "turistico" ? "Turístico" : "Compras";
+    detalhe.innerHTML = `
+      <div class="topo-pacote">
+        <img class="capa" src="${esc(p.capa)}" alt="" />
+        <div>
+          <div class="eyebrow">${chave === "turistico" ? "Ao ar livre" : "Lojas e free shops"}</div>
+          <h3>${esc(p.nome)}</h3>
+          <p class="lead" style="margin:0">${esc(p.resumo)}</p>
+          <ul class="chips">${p.chips.map((c) => `<li>${esc(c)}</li>`).join("")}</ul>
+          <ul class="inclui">${p.inclui.map((c) => `<li>${esc(c)}</li>`).join("")}</ul>
+          <div class="acoes">
+            <a class="btn btn-ouro" href="#reserva" data-reservar="${valor}">Reservar</a>
+            <a class="btn btn-linha" href="https://wa.me/${WHATSAPP}?text=${encodeURIComponent("Olá! Quero saber mais sobre o " + p.nome + ".")}" target="_blank" rel="noopener">WhatsApp</a>
+          </div>
+        </div>
+      </div>
+      <h4 class="lista-titulo">${p.lugares.length} ${chave === "turistico" ? "lugares" : "lojas"} no roteiro</h4>
+      <ul class="lugares">${p.lugares.map(itemLugar).join("")}</ul>`;
+    detalhe.classList.remove("entra"); void detalhe.offsetWidth; detalhe.classList.add("entra");
+  }
+  function selecionar(chave, rolar) {
+    let ativo = null;
+    botoes.forEach((b) => {
+      const on = b.dataset.pacote === chave;
+      b.setAttribute("aria-pressed", String(on));
+      if (on) ativo = b;
+    });
+    estado.textContent = ativo ? ativo.getAttribute("aria-label") + " / SELECIONADO" : "";
+    mostrar(ativo ? chave : null);
+    if (rolar) $("#passeios").scrollIntoView();
+  }
+  botoes.forEach((b) => b.addEventListener("click", () => {
+    const jaAtivo = b.getAttribute("aria-pressed") === "true";
+    selecionar(jaAtivo ? null : b.dataset.pacote, false);
+  }));
+  $$("[data-abrir]").forEach((a) => a.addEventListener("click", () => selecionar(a.dataset.abrir, false)));
+  detalhe.addEventListener("click", (e) => {
+    const r = e.target.closest("[data-reservar]");
+    if (r) { const radio = $(`input[name="passeio"][value="${r.dataset.reservar}"]`); if (radio) { radio.checked = true; radio.dispatchEvent(new Event("change", { bubbles: true })); } }
+  });
+
+
+  // ---------- Formulário de reserva ----------
+  const form = $("#form-reserva");
+  const status = $("#f-msg-status");
+  const enviar = $("#f-enviar");
+  const campoLugares = $("#campo-lugares");
+  const lista = $("#lista-lugares");
+  lista.innerHTML = Object.values(PACOTES).map((p) =>
+    `<h5>${esc(p.nome)}</h5>` + p.lugares.map((l) => `<label><input type="checkbox" name="lugares" value="${esc(l.nome)}" /> ${esc(l.nome)}</label>`).join("")
+  ).join("");
+  form.addEventListener("change", (e) => {
+    if (e.target.name === "passeio") campoLugares.hidden = e.target.value !== "Personalizado";
+  });
+  // data mínima = hoje
+  const hoje = new Date(); hoje.setMinutes(hoje.getMinutes() - hoje.getTimezoneOffset());
+  $("#f-data").min = hoje.toISOString().slice(0, 10);
+
+  function textoWhatsapp(d) {
+    return [
+      "Olá! Quero reservar um passeio:",
+      "Nome: " + d.nome, "Telefone: " + d.telefone,
+      "Passeio: " + d.passeio + " (" + d.duracao + ", " + d.modalidade + ")",
+      "Data: " + d.data_preferida.split("-").reverse().join("/"), "Pessoas: " + d.pessoas,
+      d.lugares.length ? "Lugares: " + d.lugares.join(", ") : "",
+      d.mensagem ? "Mensagem: " + d.mensagem : "",
+    ].filter(Boolean).join("\n");
+  }
+
+  let enviando = false; // evita envio duplicado
+  form.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    if (enviando) return;
+    status.className = "msg"; status.textContent = "";
+    if (!form.checkValidity()) {
+      const inval = form.querySelector(":invalid");
+      status.className = "msg erro";
+      status.textContent = "Confira os campos obrigatórios (*).";
+      if (inval) inval.focus();
+      return;
+    }
+    const f = new FormData(form);
+    const dados = {
+      nome: f.get("nome").trim(),
+      telefone: f.get("telefone").trim(),
+      email: (f.get("email") || "").trim() || null,
+      passeio: f.get("passeio"),
+      duracao: f.get("duracao"),
+      modalidade: f.get("modalidade"),
+      data_preferida: f.get("data_preferida"),
+      pessoas: Number(f.get("pessoas")),
+      lugares: f.get("passeio") === "Personalizado" ? f.getAll("lugares") : [],
+      mensagem: (f.get("mensagem") || "").trim() || null,
+    };
+    enviando = true; enviar.disabled = true; enviar.textContent = "Enviando…";
+    try {
+      if (!window.supabase) throw new Error("sem conexão");
+      const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+      const { error } = await db.from("ef_reservas").insert(dados);
+      if (error) throw error;
+      status.className = "msg ok";
+      status.innerHTML = "Reserva enviada! Logo falamos com você.";
+      form.reset(); campoLugares.hidden = true;
+    } catch (err) {
+      status.className = "msg erro";
+      status.innerHTML = 'Não foi possível enviar agora. <a href="https://wa.me/' + WHATSAPP + "?text=" + encodeURIComponent(textoWhatsapp(dados)) + '" target="_blank" rel="noopener">Enviar pelo WhatsApp</a>';
+    } finally {
+      enviando = false; enviar.disabled = false; enviar.textContent = "Enviar reserva";
+    }
+  });
+
+  // ---------- Clima e cotação (serviços gratuitos, sem chave) ----------
+  const CLIMA = [[0, "☀️", "Céu limpo"], [3, "⛅", "Parcialmente nublado"], [48, "🌫️", "Neblina"], [57, "🌦️", "Garoa"], [67, "🌧️", "Chuva"], [77, "❄️", "Neve"], [82, "🌦️", "Pancadas de chuva"], [99, "⛈️", "Tempestade"]];
+  fetch(`https://api.open-meteo.com/v1/forecast?latitude=${LAT}&longitude=${LON}&current=temperature_2m,weather_code&timezone=America%2FSao_Paulo`)
+    .then((r) => r.ok ? r.json() : Promise.reject())
+    .then((j) => {
+      const t = Math.round(j.current.temperature_2m), c = j.current.weather_code;
+      const [, ic, txt] = CLIMA.find(([max]) => c <= max) || CLIMA[0];
+      const el = $("#clima"); el.textContent = `${ic} ${t}°C em Livramento`; el.title = txt; el.hidden = false;
+    }).catch(() => {});
+  const brl = (n, d = 2) => Number(n).toLocaleString("pt-BR", { minimumFractionDigits: d, maximumFractionDigits: d });
+  fetch("https://economia.awesomeapi.com.br/json/last/USD-BRL,UYU-BRL")
+    .then((r) => r.ok ? r.json() : Promise.reject())
+    .then((j) => {
+      const partes = [];
+      if (j.USDBRL) partes.push("US$ 1 = R$ " + brl(j.USDBRL.bid));
+      if (j.UYUBRL && Number(j.UYUBRL.bid) > 0) partes.push("R$ 1 = $U " + brl(1 / Number(j.UYUBRL.bid)));
+      if (partes.length) { const el = $("#cotacao"); el.textContent = partes.join(" · "); el.hidden = false; }
+    }).catch(() => {});
+})();
+</script>
+</body>
+</html>
