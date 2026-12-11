@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Painel de reservas · Entre Fronteiras</title>
+  <meta name="robots" content="noindex, nofollow" />
+  <meta name="theme-color" content="#01271f" />
+  <link rel="icon" href="favicon.png" />
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    @font-face { font-family: "Playfair Display"; font-weight: 600; font-display: swap; src: url("fonts/playfair-display-latin-600-normal.woff2") format("woff2"); }
+    @font-face { font-family: "Montserrat"; font-weight: 500; font-display: swap; src: url("fonts/montserrat-latin-500-normal.woff2") format("woff2"); }
+    @font-face { font-family: "Montserrat"; font-weight: 600; font-display: swap; src: url("fonts/montserrat-latin-600-normal.woff2") format("woff2"); }
+    :root {
+      --verde: #01271f; --verde-2: #0b3a2e; --verde-3: #14503f;
+      --dourado: #d9a62e; --dourado-escuro: #a97b16; --creme: #f6efdf; --creme-2: #ece2cb;
+      --tinta: #17251f; --cinza: #6b7a72; --vermelho: #a83232; --azul: #1f6fb2;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; font: 500 15px/1.5 "Montserrat", system-ui, sans-serif; background: var(--creme); color: var(--tinta); min-height: 100vh; }
+    [hidden] { display: none !important; }
+    button { font: inherit; cursor: pointer; }
+    :focus-visible { outline: 2px solid var(--dourado); outline-offset: 2px; }
+
+    header { background: var(--verde); color: var(--creme); position: sticky; top: 0; z-index: 5; }
+    header .in { max-width: 1100px; margin: 0 auto; padding: 10px 20px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    header img { height: 44px; width: auto; display: block; }
+    header .dir { display: flex; align-items: center; gap: 12px; font-size: 13px; }
+    header .email { opacity: .7; }
+    .btn { border: 1.5px solid transparent; border-radius: 999px; padding: 9px 16px; font-weight: 600; font-size: 13px; letter-spacing: .03em; background: var(--verde); color: var(--creme); text-decoration: none; display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+    .btn:disabled { opacity: .5; cursor: wait; }
+    .btn-ouro { background: var(--dourado); color: var(--verde); }
+    .btn-linha { background: transparent; border-color: currentColor; }
+    .btn-wpp { background: #1f9d55; color: white; }
+    .btn-perigo { background: transparent; color: var(--vermelho); border-color: #e3c4c4; }
+    header .btn-linha { color: var(--creme); padding: 7px 14px; }
+
+    main { max-width: 1100px; margin: 0 auto; padding: 26px 20px 60px; }
+    h1 { font-family: "Playfair Display", Georgia, serif; font-weight: 600; font-size: clamp(26px, 3vw, 34px); margin: 0 0 4px; }
+    .sub { color: var(--cinza); margin: 0 0 22px; font-size: 14px; }
+
+    /* Login */
+    .login { max-width: 380px; margin: 12vh auto 0; background: white; border-radius: 20px; padding: 30px; box-shadow: 0 20px 50px rgba(1,39,31,.12); }
+    .login label { display: block; font-size: 13px; font-weight: 600; margin: 14px 0 6px; }
+    .login input { width: 100%; padding: 12px 14px; border: 1px solid #d9cfb6; border-radius: 12px; font: inherit; font-size: 16px; }
+    .login .btn { width: 100%; justify-content: center; margin-top: 20px; padding: 12px; }
+    .erro { color: var(--vermelho); font-size: 14px; min-height: 20px; margin: 10px 0 0; }
+
+    /* Resumo */
+    .resumo { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-bottom: 20px; }
+    .num { background: white; border-radius: 16px; padding: 16px 18px; border: 1px solid var(--creme-2); }
+    .num b { display: block; font-family: "Playfair Display", Georgia, serif; font-size: 30px; line-height: 1.1; }
+    .num span { font-size: 12px; color: var(--cinza); letter-spacing: .04em; }
+    .num.nova b { color: var(--dourado-escuro); }
+    @media (max-width: 700px) { .resumo { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+    /* Filtros */
+    .filtros { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 18px; }
+    .pilulas { display: flex; gap: 6px; flex-wrap: wrap; }
+    .pilulas button { border: 1px solid #d9cfb6; background: white; border-radius: 999px; padding: 7px 13px; font-size: 13px; color: var(--tinta); }
+    .pilulas button[aria-pressed="true"] { background: var(--verde); color: var(--creme); border-color: var(--verde); }
+    .filtros select, .filtros input { border: 1px solid #d9cfb6; border-radius: 999px; padding: 8px 14px; font: inherit; font-size: 14px; background: white; }
+    .filtros input { flex: 1; min-width: 180px; }
+    .filtros .acoes { display: flex; gap: 8px; margin-left: auto; }
+
+    /* Lista */
+    .lista { display: grid; gap: 12px; }
+    .card { background: white; border: 1px solid var(--creme-2); border-radius: 18px; padding: 18px 20px; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px 20px; }
+    .card.nova { border-left: 5px solid var(--dourado); }
+    .card.cancelada { opacity: .6; }
+    .card h3 { margin: 0; font-size: 18px; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .selo { font-size: 11px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; padding: 3px 9px; border-radius: 999px; }
+    .selo.nova { background: #fbefcf; color: var(--dourado-escuro); }
+    .selo.confirmada { background: #dcefe3; color: var(--verde-3); }
+    .selo.cancelada { background: #f3dede; color: var(--vermelho); }
+    .linha { display: flex; flex-wrap: wrap; gap: 6px 18px; color: var(--cinza); font-size: 14px; }
+    .linha b { color: var(--tinta); font-weight: 600; }
+    .lugares, .msg { font-size: 14px; margin: 4px 0 0; }
+    .msg { background: var(--creme); border-radius: 10px; padding: 8px 12px; }
+    .card .lado { display: flex; flex-direction: column; gap: 8px; align-items: stretch; min-width: 160px; }
+    .card .lado .btn { justify-content: center; }
+    .quando { font-size: 12px; color: var(--cinza); text-align: right; }
+    .vazio { text-align: center; color: var(--cinza); padding: 50px 20px; background: white; border-radius: 18px; border: 1px dashed #d9cfb6; }
+    @media (max-width: 700px) {
+      .card { grid-template-columns: 1fr; }
+      .card .lado { flex-direction: row; flex-wrap: wrap; min-width: 0; }
+      .card .lado .btn { flex: 1; }
+      .quando { text-align: left; flex-basis: 100%; }
+      header .email { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="in">
+      <a href="./" aria-label="Ir para o site"><img src="img/logo-header.webp" alt="Entre Fronteiras Turismo" width="1500" height="400" /></a>
+      <div class="dir" id="topo-sessao" hidden>
+        <span class="email" id="email-usuario"></span>
+        <button class="btn btn-linha" id="sair" type="button">Sair</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Login -->
+  <form class="login" id="login" hidden>
+    <h1>Painel de reservas</h1>
+    <p class="sub">Acesso exclusivo da equipe.</p>
+    <label for="email">E-mail</label>
+    <input id="email" type="email" autocomplete="username" required />
+    <label for="senha">Senha</label>
+    <input id="senha" type="password" autocomplete="current-password" required />
+    <button class="btn btn-ouro" type="submit" id="entrar">Entrar</button>
+    <p class="erro" id="erro-login" role="alert"></p>
+  </form>
+
+  <!-- Painel -->
+  <main id="painel" hidden>
+    <h1>Reservas</h1>
+    <p class="sub" id="atualizado">Carregando…</p>
+
+    <section class="resumo" aria-label="Resumo">
+      <div class="num nova"><b id="n-novas">0</b><span>Novas</span></div>
+      <div class="num"><b id="n-confirmadas">0</b><span>Confirmadas</span></div>
+      <div class="num"><b id="n-canceladas">0</b><span>Canceladas</span></div>
+      <div class="num"><b id="n-pessoas">0</b><span>Pessoas (próximas)</span></div>
+    </section>
+
+    <div class="filtros">
+      <div class="pilulas" role="group" aria-label="Filtrar por status">
+        <button type="button" data-status="" aria-pressed="true">Todas</button>
+        <button type="button" data-status="nova" aria-pressed="false">Novas</button>
+        <button type="button" data-status="confirmada" aria-pressed="false">Confirmadas</button>
+        <button type="button" data-status="cancelada" aria-pressed="false">Canceladas</button>
+      </div>
+      <select id="f-passeio" aria-label="Filtrar por passeio">
+        <option value="">Todos os passeios</option>
+        <option>Turístico</option><option>Compras</option><option>Personalizado</option>
+      </select>
+      <input id="f-busca" type="search" placeholder="Buscar nome ou telefone" aria-label="Buscar" />
+      <div class="acoes">
+        <button class="btn btn-linha" type="button" id="atualizar" style="color:var(--verde)">Atualizar</button>
+        <button class="btn" type="button" id="excel">Baixar Excel</button>
+      </div>
+    </div>
+
+    <div class="lista" id="lista" aria-live="polite"></div>
+  </main>
+
+<script>
+(() => {
+  "use strict";
+  const SUPABASE_URL = "https://xslogdsplmwyjffqedbx.supabase.co";
+  const SUPABASE_KEY = "sb_publishable_O7Z8u7v4il2zQQLQ02fGrg_k89i-EEt"; // chave pública (publishable)
+  const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+  const $ = (id) => document.getElementById(id);
+  const esc = (t) => String(t ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const DIAS = ["domingo", "segunda", "terça", "quarta", "quinta", "sexta", "sábado"];
+  const dataBR = (iso) => { if (!iso) return "—"; const [a, m, d] = iso.split("-"); return `${d}/${m}/${a} (${DIAS[new Date(+a, +m - 1, +d).getDay()]})`; };
+  const hojeISO = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
+  function haQuanto(ts) {
+    const s = (Date.now() - new Date(ts).getTime()) / 1000;
+    if (s < 60) return "agora"; if (s < 3600) return `há ${Math.floor(s / 60)} min`;
+    if (s < 86400) return `há ${Math.floor(s / 3600)} h`; return `há ${Math.floor(s / 86400)} dias`;
+  }
+  // Telefone para o WhatsApp: tenta deduzir o código do país
+  function numeroWpp(tel) {
+    let d = String(tel || "").replace(/\D/g, "");
+    if (d.startsWith("00")) d = d.slice(2);
+    if (d.startsWith("55") && d.length >= 12) return d;   // Brasil com DDI
+    if (d.startsWith("598") && d.length >= 11) return d;  // Uruguai com DDI
+    if (d.startsWith("0") && d.length === 9) return "598" + d.slice(1); // celular uruguaio (09x)
+    if (d.length === 8 && d.startsWith("9")) return "598" + d;          // uruguaio sem o 0
+    if (d.length === 10 || d.length === 11) return "55" + d;            // brasileiro com DDD
+    return d;
+  }
+
+  let reservas = [];
+  let filtroStatus = "", ocupado = new Set();
+
+  // ---------- Sessão ----------
+  function mostrar(sessao) {
+    $("login").hidden = !!sessao;
+    $("painel").hidden = !sessao;
+    $("topo-sessao").hidden = !sessao;
+    if (sessao) { $("email-usuario").textContent = sessao.user.email; carregar(); }
+  }
+  db.auth.getSession().then(({ data }) => mostrar(data.session));
+
+  $("login").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    $("erro-login").textContent = "";
+    $("entrar").disabled = true; $("entrar").textContent = "Entrando…";
+    const { data, error } = await db.auth.signInWithPassword({ email: $("email").value.trim(), password: $("senha").value });
+    $("entrar").disabled = false; $("entrar").textContent = "Entrar";
+    if (error) { $("erro-login").textContent = "E-mail ou senha incorretos."; return; }
+    $("senha").value = "";
+    mostrar(data.session);
+  });
+  $("sair").addEventListener("click", async () => { await db.auth.signOut(); reservas = []; mostrar(null); });
+
+  // ---------- Dados ----------
+  async function carregar() {
+    $("atualizar").disabled = true;
+    const { data, error } = await db.from("ef_reservas").select("*").order("criado_em", { ascending: false });
+    $("atualizar").disabled = false;
+    if (error) { $("atualizado").textContent = "Não foi possível carregar as reservas. Tente atualizar."; return; }
+    reservas = data || [];
+    $("atualizado").textContent = "Atualizado às " + new Date().toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
+    render();
+  }
+
+  function render() {
+    const hoje = hojeISO();
+    $("n-novas").textContent = reservas.filter((r) => r.status === "nova").length;
+    $("n-confirmadas").textContent = reservas.filter((r) => r.status === "confirmada").length;
+    $("n-canceladas").textContent = reservas.filter((r) => r.status === "cancelada").length;
+    $("n-pessoas").textContent = reservas.filter((r) => r.status !== "cancelada" && r.data_preferida >= hoje).reduce((s, r) => s + (r.pessoas || 0), 0);
+
+    const passeio = $("f-passeio").value, busca = $("f-busca").value.trim().toLowerCase();
+    const lista = reservas.filter((r) =>
+      (!filtroStatus || r.status === filtroStatus) &&
+      (!passeio || r.passeio === passeio) &&
+      (!busca || (r.nome || "").toLowerCase().includes(busca) || (r.telefone || "").replace(/\D/g, "").includes(busca.replace(/\D/g, "") || "§")));
+
+    if (!lista.length) {
+      $("lista").innerHTML = `<div class="vazio">${reservas.length ? "Nenhuma reserva com esses filtros." : "Ainda não há reservas. Quando alguém reservar pelo site, ela aparece aqui."}</div>`;
+      return;
+    }
+    $("lista").innerHTML = lista.map((r) => {
+      const msgWpp = `Olá ${r.nome}! Aqui é da Entre Fronteiras Turismo. Recebemos sua reserva do Passeio ${r.passeio} para ${dataBR(r.data_preferida)}, para ${r.pessoas} pessoa(s). Podemos confirmar os detalhes?`;
+      const wpp = `https://wa.me/${numeroWpp(r.telefone)}?text=${encodeURIComponent(msgWpp)}`;
+      const lugares = (r.lugares || []).length ? `<p class="lugares"><b>Lugares:</b> ${r.lugares.map(esc).join(", ")}</p>` : "";
+      const msg = r.mensagem ? `<p class="msg">${esc(r.mensagem)}</p>` : "";
+      const travado = ocupado.has(r.id) ? "disabled" : "";
+      const botoes = r.status === "nova"
+        ? `<button class="btn btn-ouro" data-acao="confirmada" data-id="${r.id}" ${travado}>Confirmar</button>
+           <button class="btn btn-perigo" data-acao="cancelada" data-id="${r.id}" ${travado}>Cancelar</button>`
+        : `<button class="btn btn-linha" style="color:var(--verde)" data-acao="nova" data-id="${r.id}" ${travado}>Voltar para nova</button>`;
+      return `<article class="card ${esc(r.status)}">
+        <div>
+          <h3>${esc(r.nome)} <span class="selo ${esc(r.status)}">${esc(r.status)}</span></h3>
+          <div class="linha">
+            <span><b>${esc(r.passeio)}</b> · ${esc(r.duracao || "—")} · ${esc(r.modalidade || "—")}</span>
+            <span>📅 <b>${esc(dataBR(r.data_preferida))}</b></span>
+            <span>👥 <b>${esc(r.pessoas)}</b> pessoa(s)</span>
+          </div>
+          <div class="linha" style="margin-top:4px">
+            <span>📞 ${esc(r.telefone)}</span>${r.email ? `<span>✉️ ${esc(r.email)}</span>` : ""}
+          </div>
+          ${lugares}${msg}
+        </div>
+        <div class="lado">
+          <a class="btn btn-wpp" href="${wpp}" target="_blank" rel="noopener">WhatsApp</a>
+          ${botoes}
+          <div class="quando">Recebida ${esc(haQuanto(r.criado_em))}</div>
+        </div>
+      </article>`;
+    }).join("");
+  }
+
+  // ---------- Mudar status ----------
+  $("lista").addEventListener("click", async (e) => {
+    const b = e.target.closest("button[data-acao]");
+    if (!b) return;
+    const id = Number(b.dataset.id), novo = b.dataset.acao;
+    if (ocupado.has(id)) return;
+    const r = reservas.find((x) => x.id === id); if (!r) return;
+    const antes = r.status;
+    ocupado.add(id); r.status = novo; render();
+    const { error } = await db.from("ef_reservas").update({ status: novo }).eq("id", id);
+    ocupado.delete(id);
+    if (error) { r.status = antes; alertar("Não foi possível salvar. Verifique a conexão."); }
+    render();
+  });
+  function alertar(t) { $("atualizado").textContent = t; }
+
+  // ---------- Filtros ----------
+  document.querySelectorAll(".pilulas button").forEach((b) => b.addEventListener("click", () => {
+    filtroStatus = b.dataset.status;
+    document.querySelectorAll(".pilulas button").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+    render();
+  }));
+  $("f-passeio").addEventListener("change", render);
+  $("f-busca").addEventListener("input", render);
+  $("atualizar").addEventListener("click", carregar);
+  setInterval(() => { if (!document.hidden && !$("painel").hidden) carregar(); }, 60000);
+
+  // ---------- Excel (CSV com ; e acentos) ----------
+  $("excel").addEventListener("click", () => {
+    const cab = ["Recebida em", "Status", "Nome", "Telefone", "E-mail", "Passeio", "Duração", "Modalidade", "Data", "Pessoas", "Lugares", "Mensagem"];
+    const q = (v) => `"${String(v ?? "").replace(/"/g, '""')}"`;
+    const linhas = reservas.map((r) => [new Date(r.criado_em).toLocaleString("pt-BR"), r.status, r.nome, r.telefone, r.email, r.passeio, r.duracao, r.modalidade,
+      r.data_preferida ? r.data_preferida.split("-").reverse().join("/") : "", r.pessoas, (r.lugares || []).join(", "), r.mensagem].map(q).join(";"));
+    const blob = new Blob(["﻿" + [cab.map(q).join(";"), ...linhas].join("\n")], { type: "text/csv;charset=utf-8" });
+    const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "reservas-entre-fronteiras.csv"; a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  });
+})();
+</script>
+</body>
+</html>
