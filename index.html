@@ -79,6 +79,7 @@
     .nav ul { list-style: none; display: flex; gap: 26px; margin: 0; padding: 0; align-items: center; }
     .nav ul a { text-decoration: none; font-size: 13px; letter-spacing: .1em; text-transform: uppercase; font-weight: 600; opacity: .88; }
     .nav ul a:hover { opacity: 1; color: var(--dourado-claro); }
+    .nav ul .btn-ouro:hover { color: var(--verde); }
     .nav .btn { padding: 10px 18px; font-size: 12px; }
     .menu-btn { display: none; background: none; border: 1px solid rgba(217,166,46,.6); color: var(--creme); border-radius: 10px; padding: 8px 12px; font: 600 13px var(--sans); cursor: pointer; }
     .topo.compacto { transform: translateY(calc(-1 * var(--barra, 34px))); }
@@ -201,7 +202,7 @@
     }
     @media (prefers-reduced-motion: reduce) { .pin-btn .fundo, .pin-btn .face, .aba { transition: none !important; } }
 
-    .detalhe { margin-top: 56px; background: rgba(246,239,223,.04); border: 1px solid rgba(217,166,46,.22); border-radius: 24px; padding: clamp(22px, 4vw, 44px); }
+    .detalhe { scroll-margin-top: 94px; margin-top: 56px; background: rgba(246,239,223,.04); border: 1px solid rgba(217,166,46,.22); border-radius: 24px; padding: clamp(22px, 4vw, 44px); }
     .detalhe .vazio { text-align: center; opacity: .75; margin: 0; }
     .detalhe h3 { font-family: var(--serif); font-weight: 600; font-size: clamp(26px, 3vw, 38px); margin: 0 0 8px; }
     .chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 18px 0; padding: 0; list-style: none; }
@@ -276,6 +277,9 @@
     .form .enviar { grid-column: 1 / -1; display: flex; gap: 14px; align-items: center; flex-wrap: wrap; }
     .form .btn-ouro { border: 0; }
     .form .btn-ouro[disabled] { opacity: .6; cursor: wait; transform: none; }
+    .erro-campo { margin: 6px 0 0; font-size: 13px; line-height: 1.4; font-weight: 600; color: #a32222; }
+    .form .invalido input, .form .invalido .opcoes label { border-color: #a32222; }
+    .form .invalido input:focus { outline-color: #a32222; }
     .msg { font-size: 14px; margin: 0; }
     .msg.ok { color: var(--verde-3); font-weight: 600; }
     .msg.erro { color: #a32222; font-weight: 600; }
@@ -398,7 +402,7 @@
     <div class="wrap">
       <div class="centro">
         <div class="eyebrow">Escolha o seu</div>
-        <h2 class="titulo" style="font-size:clamp(40px,6vw,84px)">Nossos Passeios</h2>
+        <h2 class="titulo">Nossos Passeios</h2>
       </div>
 
       <div class="estante" role="group" aria-label="Passeios">
@@ -520,7 +524,7 @@
       </div>
       <div class="faq">
         <details><summary>Como faço para reservar?</summary><p>Pelo formulário abaixo ou pelo WhatsApp.</p></details>
-        <details><summary>Quanto custa?</summary><p>Depende do passeio e do número de pessoas. Peça seu orçamento.</p></details>
+        <details><summary>Quanto custa?</summary><p>O passeio turístico sai a partir de R$ 150 por pessoa e o de compras, a partir de R$ 100 por pessoa. O valor final depende do passeio e do número de pessoas. Peça seu orçamento.</p></details>
         <details><summary>Em grupo ou privado?</summary><p>Temos as duas opções.</p></details>
         <details><summary>O que está incluído?</summary><p>Guia em todos os passeios e degustação nas vinícolas.</p></details>
         <details><summary>Posso montar meu roteiro?</summary><p>Sim! Escolha "Roteiro personalizado" no formulário.</p></details>
@@ -971,7 +975,7 @@ window.strata = [...document.querySelectorAll(".strata-runway")].map((r) =>
         { src: "img/tp-loja-almaden.webp", alt: "Loja da Vinícola Almadén" },
       ],
       resumo: "O melhor dos dois lados da fronteira, ao ar livre.",
-      chips: ["Meio dia ou dia inteiro", "Grupo ou privado", "Sob consulta"],
+      chips: ["Meio dia ou dia inteiro", "Grupo ou privado", "A partir de R$ 150 por pessoa"],
       inclui: ["Guia", "Degustação nas vinícolas"],
       lugares: [
         { nome: "Praça Internacional", tag: "Fronteira", texto: "A praça que une os dois países: de um lado o Brasil, do outro o Uruguai.", cidade: "Santana do Livramento" },
@@ -997,7 +1001,7 @@ window.strata = [...document.querySelectorAll(".strata-runway")].map((r) =>
         { src: "img/cp-perfumaria.webp", alt: "Perfumaria em free shop" },
       ],
       resumo: "Os principais shoppings e free shops, sem carregar sacolas.",
-      chips: ["Meio dia ou dia inteiro", "Grupo ou privado", "Sob consulta"],
+      chips: ["Meio dia ou dia inteiro", "Grupo ou privado", "A partir de R$ 100 por pessoa"],
       inclui: ["Guia", "Guarda-Compras"],
       lugares: [
         { nome: "Siñeriz Shopping", tag: "Shopping" },
@@ -1133,6 +1137,7 @@ window.strata = [...document.querySelectorAll(".strata-runway")].map((r) =>
   botoes.forEach((b) => b.addEventListener("click", () => {
     const jaAtivo = b.getAttribute("aria-pressed") === "true";
     selecionar(jaAtivo ? null : b.dataset.pacote, false);
+    if (!jaAtivo) detalhe.scrollIntoView({ block: "start" }); // leva ao roteiro escolhido
   }));
   $$("[data-abrir]").forEach((a) => a.addEventListener("click", () => selecionar(a.dataset.abrir, false)));
   detalhe.addEventListener("click", (e) => {
@@ -1168,16 +1173,56 @@ window.strata = [...document.querySelectorAll(".strata-runway")].map((r) =>
     ].filter(Boolean).join("\n");
   }
 
+  // Erros ao lado de cada campo: diz qual é o problema e como resolver
+  const REGRAS = {
+    nome: (c) => c.value.trim().length < 2 ? "Escreva seu nome completo." : "",
+    telefone: (c) => !c.value.trim() ? "Escreva seu WhatsApp ou telefone." : c.value.trim().length < 6 ? "O número parece incompleto. Confira o DDD." : "",
+    email: (c) => c.validity.valid ? "" : "Confira o e-mail. Exemplo: nome@email.com",
+    passeio: (c) => c.validity.valid ? "" : "Escolha um passeio.",
+    data_preferida: (c) => c.validity.badInput ? "Complete a data com dia, mês e ano." : c.validity.valueMissing ? "Escolha uma data." : c.validity.rangeUnderflow ? "Escolha uma data a partir de hoje." : c.validity.valid ? "" : "Confira a data.",
+    pessoas: (c) => c.validity.rangeOverflow ? "Para mais de 60 pessoas, fale conosco pelo WhatsApp." : c.validity.stepMismatch ? "Use um número inteiro." : c.validity.valid ? "" : "Informe pelo menos 1 pessoa.",
+  };
+  function validarCampo(nome) {
+    const campo = form.querySelector(`[name="${nome}"]`);
+    const caixa = campo.closest("fieldset, div:not(.opcoes)");
+    const alvo = caixa.matches("fieldset") ? caixa : campo;
+    const texto = REGRAS[nome](campo);
+    let aviso = caixa.querySelector(".erro-campo");
+    if (!aviso) {
+      aviso = document.createElement("p");
+      aviso.className = "erro-campo"; aviso.id = "erro-" + nome;
+      caixa.append(aviso);
+    }
+    aviso.textContent = texto; aviso.hidden = !texto;
+    caixa.classList.toggle("invalido", !!texto);
+    if (texto) alvo.setAttribute("aria-describedby", aviso.id); else alvo.removeAttribute("aria-describedby");
+    if (campo.type !== "radio") { if (texto) campo.setAttribute("aria-invalid", "true"); else campo.removeAttribute("aria-invalid"); }
+    return texto ? campo : null;
+  }
+  function contarErros() {
+    const n = form.querySelectorAll(".invalido").length;
+    status.className = n ? "msg erro" : "msg";
+    status.textContent = !n ? "" : n === 1 ? "Falta corrigir 1 campo." : `Falta corrigir ${n} campos.`;
+  }
+  // depois de um erro, o aviso some assim que o campo é corrigido
+  const revalidar = (e) => {
+    if (!REGRAS[e.target.name] || !e.target.closest(".invalido")) return;
+    validarCampo(e.target.name);
+    contarErros();
+  };
+  form.addEventListener("input", revalidar);
+  form.addEventListener("change", revalidar);
+
   let enviando = false; // evita envio duplicado
   form.addEventListener("submit", async (e) => {
     e.preventDefault();
     if (enviando) return;
     status.className = "msg"; status.textContent = "";
-    if (!form.checkValidity()) {
-      const inval = form.querySelector(":invalid");
-      status.className = "msg erro";
-      status.textContent = "Confira os campos obrigatórios (*).";
-      if (inval) inval.focus();
+    const invalidos = Object.keys(REGRAS).map(validarCampo).filter(Boolean);
+    if (invalidos.length) {
+      contarErros();
+      invalidos[0].focus({ preventScroll: true });
+      invalidos[0].closest(".invalido").scrollIntoView({ block: "center" });
       return;
     }
     const f = new FormData(form);
